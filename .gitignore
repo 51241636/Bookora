@@ -41,3 +41,9 @@ example
 # generated native folders
 /ios
 /android
+# Firebase Admin credentials
+src/admin-setup/serviceAccountKey.json
+src/admin-setup/.env
+
+# Dependencies
+node_modules/

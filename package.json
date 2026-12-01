@@ -4,12 +4,18 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.0.30",
+    "@expo/vector-icons": "^15.0.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-navigation/native": "^7.5.2",
+    "@react-navigation/native-stack": "^7.21.1",
     "expo": "~58.1.0",
+    "expo-blur": "~58.0.6",
     "expo-constants": "~58.0.16",
     "expo-device": "~58.0.5",
     "expo-font": "~58.0.12",
     "expo-glass-effect": "~58.0.6",
     "expo-image": "~58.0.19",
+    "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.33",
     "expo-splash-screen": "~58.0.15",
@@ -18,18 +24,24 @@
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
     "firebase": "^13.4.0",
+    "firebase-admin": "^14.5.1",
+    "nativewind": "^4.2.7",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
     "react-native-gesture-handler": "~3.3.0",
-    "react-native-reanimated": "4.7.1",
+    "react-native-reanimated": "^4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.1",
     "react-native-web": "~0.21.4",
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "@types/react": "~19.3.0",
+    "babel-preset-expo": "^58.0.27",
+    "tailwindcss": "^3.4.19",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -40,5 +52,18 @@
     "web": "expo start --web",
     "lint": "expo lint"
   },
-  "private": true
+  "private": true,
+  "description": "<<<<<<< HEAD # Welcome to your Expo app 👋",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/51241636/Bookora.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/51241636/Bookora/issues"
+  },
+  "homepage": "https://github.com/51241636/Bookora#readme"
 }
