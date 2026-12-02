@@ -20,7 +20,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import { Ionicons } from "@expo/vector-icons";
 import { Redirect, router } from "expo-router";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { auth, db } from "@/config/firebaseConfig";
 import { doc, getDoc } from "firebase/firestore";
 import { useAuth } from "@/context/AuthContext";
@@ -49,10 +49,21 @@ function PressScale({
 }) {
   const scale = useRef(new Animated.Value(1)).current;
   const to = (v: number) =>
-    Animated.spring(scale, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 6 }).start();
+    Animated.spring(scale, {
+      toValue: v,
+      useNativeDriver: true,
+      speed: 40,
+      bounciness: 6,
+    }).start();
   return (
-    <Pressable onPressIn={() => to(0.96)} onPressOut={() => to(1)} onPress={onPress}>
-      <Animated.View style={[style, { transform: [{ scale }] }]}>{children}</Animated.View>
+    <Pressable
+      onPressIn={() => to(0.96)}
+      onPressOut={() => to(1)}
+      onPress={onPress}
+    >
+      <Animated.View style={[style, { transform: [{ scale }] }]}>
+        {children}
+      </Animated.View>
     </Pressable>
   );
 }
@@ -81,29 +92,53 @@ function FloatingInput({
       easing: Easing.out(Easing.cubic),
       useNativeDriver: false,
     }).start();
-    Animated.timing(focus, { toValue: focused ? 1 : 0, duration: 200, useNativeDriver: false }).start();
+    Animated.timing(focus, {
+      toValue: focused ? 1 : 0,
+      duration: 200,
+      useNativeDriver: false,
+    }).start();
   }, [focused, value]);
 
-  const labelTop = anim.interpolate({ inputRange: [0, 1], outputRange: [19, 9] });
-  const labelSize = anim.interpolate({ inputRange: [0, 1], outputRange: [16, 11.5] });
+  const labelTop = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [19, 9],
+  });
+  const labelSize = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [16, 11.5],
+  });
   const borderColor = focus.interpolate({
     inputRange: [0, 1],
     outputRange: [C.border, C.accent],
   });
-  const glow = focus.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] });
+  const glow = focus.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 0.55],
+  });
 
   return (
     <Animated.View
       style={[
         styles.inputBox,
-        { borderColor, shadowColor: C.accent, shadowOpacity: glow, shadowRadius: 14, shadowOffset: { width: 0, height: 0 } },
+        {
+          borderColor,
+          shadowColor: C.accent,
+          shadowOpacity: glow,
+          shadowRadius: 14,
+          shadowOffset: { width: 0, height: 0 },
+        },
       ]}
     >
       <Ionicons name={icon} size={20} color={focused ? C.accent : C.muted} />
       <View style={{ flex: 1, marginLeft: 12, justifyContent: "center" }}>
         <Animated.Text
           pointerEvents="none"
-          style={{ position: "absolute", top: labelTop, fontSize: labelSize, color: focused ? C.accent : C.muted }}
+          style={{
+            position: "absolute",
+            top: labelTop,
+            fontSize: labelSize,
+            color: focused ? C.accent : C.muted,
+          }}
         >
           {label}
         </Animated.Text>
@@ -127,9 +162,19 @@ function BookStack() {
   useEffect(() => {
     Animated.loop(
       Animated.sequence([
-        Animated.timing(float, { toValue: 1, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(float, { toValue: 0, duration: 2600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      ])
+        Animated.timing(float, {
+          toValue: 1,
+          duration: 2600,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(float, {
+          toValue: 0,
+          duration: 2600,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+      ]),
     ).start();
   }, []);
   const y = float.interpolate({ inputRange: [0, 1], outputRange: [0, -10] });
@@ -165,126 +210,199 @@ function BookStack() {
 
   return (
     <Animated.View style={[styles.stack, { transform: [{ translateY: y }] }]}>
-      <Book colors={["#7C3AED", "#22D3EE"]} rotate="-14deg" left={6} top={22} icon="planet-outline" z={1} />
-      <Book colors={["#F472B6", "#FB923C"]} rotate="12deg" left={118} top={22} icon="heart-outline" z={1} />
-      <Book colors={["#A78BFA", "#F472B6"]} rotate="0deg" left={62} top={0} icon="sparkles-outline" z={2} />
+      <Book
+        colors={["#7C3AED", "#22D3EE"]}
+        rotate="-14deg"
+        left={6}
+        top={22}
+        icon="planet-outline"
+        z={1}
+      />
+      <Book
+        colors={["#F472B6", "#FB923C"]}
+        rotate="12deg"
+        left={118}
+        top={22}
+        icon="heart-outline"
+        z={1}
+      />
+      <Book
+        colors={["#A78BFA", "#F472B6"]}
+        rotate="0deg"
+        left={62}
+        top={0}
+        icon="sparkles-outline"
+        z={2}
+      />
     </Animated.View>
   );
 }
 
 /* ---------- Screen ---------- */
-export const Login=async() =>{
+export default function login() {
   const { width } = useWindowDimensions();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [userLoading,setLoading] = useState(false);
+  const [userLoading, setLoading] = useState(false);
+  const [sessionAvailable, setSessionAvailable] = useState(false);
 
-  const { user, role,loading } = useAuth();
-  
+  const { user, role, loading } = useAuth();
+useEffect(() => {
+  const checkSession = async () => {
+    try {
+      const loginTime = await AsyncStorage.getItem("loginTime");
+
+      if (loginTime) {
+        const sevenDays = 7 * 24 * 60 * 60 * 1000;
+        const elapsedTime = Date.now() - Number(loginTime);
+
+        if (elapsedTime >= sevenDays) {
+          await signOut(auth);
+          await AsyncStorage.removeItem("loginTime");
+        }
+      }
+    } catch (error) {
+      console.log("Session checking error:", error);
+    } finally {
+      setSessionAvailable(true);
+    }
+  };
+
+  checkSession();
+}, []);
 
   const enter = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(enter, { toValue: 1, duration: 900, easing: Easing.out(Easing.exp), useNativeDriver: true }).start();
+    Animated.timing(enter, {
+      toValue: 1,
+      duration: 900,
+      easing: Easing.out(Easing.exp),
+      useNativeDriver: true,
+    }).start();
   }, []);
-  const fade = { opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) }] };
-
-  const handleLogin = async() => {
-    if (!email.trim() || !password) {
-    Alert.alert("Validation Error", "Please enter email and password");
-    return;
-  }
-  try{
-    setLoading(true)
-    const validUser = await signInWithEmailAndPassword(
-      auth,
-      email.trim(),
-      password
-    );
-
-    const uid = validUser.user.uid;
-    const userDoc = await getDoc(doc(db, "users", uid));
-
-    if (!userDoc.exists()) {
-      alert("User details not found");
-      return;
-    }
-
-    const role = userDoc.data().role;
-
-    if (!userDoc.exists()) {
-      alert("User details not found");
-      return;
-    }
-
-
-    if (role === "admin") {
-      router.replace("/admin/adminDashboard");
-    } else if (role === "customer") {
-      router.replace("/customers/customerDashboard");
-    } else {
-      Alert.alert("Error", "User role not found");
-    }
-
-
-
-  }catch(error:any){
-    console.log("Login Error:", error);
-
-    if (error.code === "auth/invalid-credential") {
-      Alert.alert("Login Failed", "Invalid email or password");
-    } else if (error.code === "auth/network-request-failed") {
-      Alert.alert("Network Error", "Please check your internet connection");
-    } else {
-      Alert.alert("Login Failed", "Something went wrong. Please try again.");
-    }
-
-  }
-  finally{
-    setLoading(false)
-  }
+  const fade = {
+    opacity: enter,
+    transform: [
+      {
+        translateY: enter.interpolate({
+          inputRange: [0, 1],
+          outputRange: [30, 0],
+        }),
+      },
+    ],
   };
 
-  if(loading){
-    return (
-    <View style={{ flex: 1, justifyContent: "center" }}>
-      <ActivityIndicator size="large" color="#6C3CE9" />
-    </View>
-  );
-  }
-  const loginTime = await AsyncStorage.getItem("loginTime");
-  const sevenDays = 7 * 24 * 60 * 60 * 1000;
-  const todayAvailableDays=Date.now()-Number(loginTime)
+  const handleLogin = async () => {
+    if (!email.trim() || !password) {
+      Alert.alert("Validation Error", "Please enter email and password");
+      return;
+    }
+    try {
+      setLoading(true);
+      const validUser = await signInWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password,
+      );
 
-  if(todayAvailableDays >= sevenDays){
-    return <Redirect href="/" />
+      const uid = validUser.user.uid;
+      const userDoc = await getDoc(doc(db, "users", uid));
+
+      if (!userDoc.exists()) {
+        alert("User details not found");
+        return;
+      }
+
+      const role = userDoc.data().role;
+
+      await AsyncStorage.setItem("loginTime", Date.now().toString());
+      setSessionAvailable(true);
+
+      if (role === "admin") {
+        router.replace("/admin/adminDashboard");
+      } else if (role === "customer") {
+        router.replace("/customers/customerDashboard");
+      } else {
+        Alert.alert("Error", "User role not found");
+      }
+    } catch (error: any) {
+      console.log("Login Error:", error);
+
+      if (error.code === "auth/invalid-credential") {
+        Alert.alert("Login Failed", "Invalid email or password");
+      } else if (error.code === "auth/network-request-failed") {
+        Alert.alert("Network Error", "Please check your internet connection");
+      } else {
+        Alert.alert("Login Failed", "Something went wrong. Please try again.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading || !sessionAvailable ) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center" }}>
+        <ActivityIndicator size="large" color="#6C3CE9" />
+      </View>
+    );
   }
+
+  
 
   if (user && role === "admin") {
-  return <Redirect href="/admin/adminDashboard" />;
-}
+    return <Redirect href="/admin/adminDashboard" />;
+  }
 
-if (user && role === "customer") {
-  return <Redirect href="/customers/customerDashboard" />;
-}
+  if (user && role === "customer") {
+    return <Redirect href="/customers/customerDashboard" />;
+  }
   return (
     <View style={styles.root}>
       {/* Aurora background */}
       <LinearGradient
         colors={["rgba(124,58,237,0.55)", "transparent"]}
-        style={[styles.orb, { width: width * 1.2, height: width * 1.2, top: -width * 0.5, left: -width * 0.4 }]}
+        style={[
+          styles.orb,
+          {
+            width: width * 1.2,
+            height: width * 1.2,
+            top: -width * 0.5,
+            left: -width * 0.4,
+          },
+        ]}
       />
       <LinearGradient
         colors={["rgba(34,211,238,0.35)", "transparent"]}
-        style={[styles.orb, { width: width * 1.1, height: width * 1.1, bottom: -width * 0.5, right: -width * 0.5 }]}
+        style={[
+          styles.orb,
+          {
+            width: width * 1.1,
+            height: width * 1.1,
+            bottom: -width * 0.5,
+            right: -width * 0.5,
+          },
+        ]}
       />
       <LinearGradient
         colors={["rgba(244,114,182,0.28)", "transparent"]}
-        style={[styles.orb, { width: width * 0.8, height: width * 0.8, top: "35%", right: -width * 0.45 }]}
+        style={[
+          styles.orb,
+          {
+            width: width * 0.8,
+            height: width * 0.8,
+            top: "35%",
+            right: -width * 0.45,
+          },
+        ]}
       />
 
       <SafeAreaView style={{ flex: 1 }}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
           <ScrollView
             contentContainerStyle={styles.scroll}
             keyboardShouldPersistTaps="handled"
@@ -299,11 +417,17 @@ if (user && role === "customer") {
                   <Text style={styles.pillText}>Pagelight · Book Reviews</Text>
                 </View>
                 <Text style={styles.title}>Read. Rate.{"\n"}Remember.</Text>
-                <Text style={styles.subtitle}>Your reading life, beautifully organized.</Text>
+                <Text style={styles.subtitle}>
+                  Your reading life, beautifully organized.
+                </Text>
               </View>
 
               {/* Glass card */}
-              <BlurView intensity={Platform.OS === "ios" ? 40 : 25} tint="dark" style={styles.card}>
+              <BlurView
+                intensity={Platform.OS === "ios" ? 40 : 25}
+                tint="dark"
+                style={styles.card}
+              >
                 <View style={{ gap: 14 }}>
                   <FloatingInput
                     label="Email address"
@@ -322,8 +446,17 @@ if (user && role === "customer") {
                     secureTextEntry={!showPassword}
                     autoCapitalize="none"
                     right={
-                      <Pressable onPress={() => setShowPassword(!showPassword)} hitSlop={12}>
-                        <Ionicons name={showPassword ? "eye-off-outline" : "eye-outline"} size={20} color={C.muted} />
+                      <Pressable
+                        onPress={() => setShowPassword(!showPassword)}
+                        hitSlop={12}
+                      >
+                        <Ionicons
+                          name={
+                            showPassword ? "eye-off-outline" : "eye-outline"
+                          }
+                          size={20}
+                          color={C.muted}
+                        />
                       </Pressable>
                     }
                   />
@@ -356,18 +489,20 @@ if (user && role === "customer") {
 
                 {/* Social */}
                 <View style={styles.socialRow}>
-                  {(["logo-google", "logo-apple", "logo-github"] as const).map((n) => (
-                    <PressScale key={n} style={styles.social}>
-                      <Ionicons name={n} size={22} color="#fff" />
-                    </PressScale>
-                  ))}
+                  {(["logo-google", "logo-apple", "logo-github"] as const).map(
+                    (n) => (
+                      <PressScale key={n} style={styles.social}>
+                        <Ionicons name={n} size={22} color="#fff" />
+                      </PressScale>
+                    ),
+                  )}
                 </View>
               </BlurView>
 
               {/* Footer */}
               <View style={styles.footer}>
                 <Text style={styles.footerText}>New here? </Text>
-                <Pressable onPress={()=> router.push('/register')}>
+                <Pressable onPress={() => router.push("/register")}>
                   <Text style={styles.footerLink}>Create an account</Text>
                 </Pressable>
               </View>
@@ -400,7 +535,11 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 10,
   },
-  bookLine: { height: 4, borderRadius: 2, backgroundColor: "rgba(255,255,255,0.85)" },
+  bookLine: {
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: "rgba(255,255,255,0.85)",
+  },
   pill: {
     flexDirection: "row",
     alignItems: "center",
@@ -413,7 +552,12 @@ const styles = StyleSheet.create({
     backgroundColor: C.glass,
   },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.accent2 },
-  pillText: { color: C.muted, fontSize: 12.5, fontWeight: "600", letterSpacing: 0.3 },
+  pillText: {
+    color: C.muted,
+    fontSize: 12.5,
+    fontWeight: "600",
+    letterSpacing: 0.3,
+  },
   title: {
     color: C.text,
     fontSize: 42,
@@ -423,7 +567,13 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 18,
   },
-  subtitle: { color: C.muted, fontSize: 15.5, marginTop: 10, marginBottom: 26, textAlign: "center" },
+  subtitle: {
+    color: C.muted,
+    fontSize: 15.5,
+    marginTop: 10,
+    marginBottom: 26,
+    textAlign: "center",
+  },
 
   /* card */
   card: {
@@ -467,7 +617,12 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 8,
   },
-  primaryText: { color: "#0B0B12", fontSize: 17, fontWeight: "800", letterSpacing: -0.2 },
+  primaryText: {
+    color: "#0B0B12",
+    fontSize: 17,
+    fontWeight: "800",
+    letterSpacing: -0.2,
+  },
   arrow: {
     width: 28,
     height: 28,
@@ -490,7 +645,11 @@ const styles = StyleSheet.create({
   },
   passkeyText: { color: C.text, fontSize: 15, fontWeight: "700" },
 
-  dividerRow: { flexDirection: "row", alignItems: "center", marginVertical: 20 },
+  dividerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginVertical: 20,
+  },
   line: { flex: 1, height: 1, backgroundColor: C.border },
   dividerText: { color: C.muted, marginHorizontal: 14, fontSize: 12.5 },
 

@@ -6,8 +6,12 @@ import {
   StyleSheet,
   Pressable,
   ScrollView,
+  Alert,
 } from "react-native";
 import { router } from "expo-router";
+import { signOut } from "firebase/auth";
+import { auth } from "@/config/firebaseConfig";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function CustomerDashboard() {
   return (
@@ -27,7 +31,7 @@ export default function CustomerDashboard() {
         </Text>
         <Pressable
           style={styles.button}
-          onPress={() => router.push("/customer/books")}
+        //   onPress={() => router.push("/customer/books")}
         >
           <Text style={styles.buttonText}>Browse Books</Text>
         </Pressable>
@@ -40,7 +44,7 @@ export default function CustomerDashboard() {
         </Text>
         <Pressable
           style={styles.button}
-          onPress={() => router.push("/customer/myReviews")}
+        //   onPress={() => router.push("/customer/myReviews")}
         >
           <Text style={styles.buttonText}>My Reviews</Text>
         </Pressable>
@@ -53,7 +57,7 @@ export default function CustomerDashboard() {
         </Text>
         <Pressable
           style={styles.button}
-          onPress={() => router.push("/customer/favorites")}
+        //   onPress={() => router.push("/customer/favorites")}
         >
           <Text style={styles.buttonText}>View Favorites</Text>
         </Pressable>
@@ -61,12 +65,25 @@ export default function CustomerDashboard() {
 
       <Pressable
         style={styles.logoutButton}
-        onPress={() => router.replace("/")}
+         onPress={handleLogout}
       >
         <Text style={styles.logoutText}>Logout</Text>
       </Pressable>
     </ScrollView>
   );
+}
+
+const handleLogout=async()=>{
+     try {
+    await signOut(auth);
+
+    await AsyncStorage.removeItem("loginTime");
+
+    router.replace("/");
+  } catch (error) {
+    console.log("Logout Error:", error);
+    Alert.alert("Error", "Logout failed. Please try again.");
+  }
 }
 
 const styles = StyleSheet.create({

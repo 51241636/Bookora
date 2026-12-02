@@ -24,7 +24,7 @@ export default function AdminDashboard() {
   };
 
   const menuItems = [
-    { title: "Manage Books", icon: "📚", route: "/admin/books" },
+    { title: "Manage Books", icon: "📚", route: "/admin/manageBook" },
     { title: "Manage Users", icon: "👥", route: "/admin/users" },
     { title: "Manage Reviews", icon: "⭐", route: "/admin/reviews" },
   ];
