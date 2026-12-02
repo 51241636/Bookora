@@ -1,6 +1,7 @@
 import { auth, db } from "@/config/firebaseConfig";
+import { User } from "@/DTO/userDTO";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
+import { collection, doc, getDocs, setDoc } from "firebase/firestore";
 
 
 export const registerUser=async(name:string,email:string, password:string,role:string)=>{
@@ -12,6 +13,7 @@ export const registerUser=async(name:string,email:string, password:string,role:s
         name: name.trim(),
         email: email,
         role: role.trim(),
+        userStatus:"active",
         createdAt: new Date()
        })
 
@@ -20,3 +22,17 @@ export const registerUser=async(name:string,email:string, password:string,role:s
         throw error;
     }
 }
+
+export const getAllUsers = async () => {
+  try {
+    const savedUserList = await getDocs(collection(db, "users"));
+    const userList = savedUserList.docs.filter((doc)=> doc.data().role === "author" || doc.data().role === "customer").
+    map((doc) => ({
+      id: doc.id,
+      ...doc.data(),
+    })as User);
+    return userList;
+  } catch (error) {
+    throw error;
+  }
+};
