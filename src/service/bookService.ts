@@ -14,7 +14,7 @@ export const saveNewBook = async (bookData: CreateBook | undefined) => {
 export const getAllBooks = async () => {
   try {
     const savedBookList = await getDocs(collection(db, "books"));
-    const bookList = savedBookList.docs.filter((doc)=> doc.data().status === "published" || doc.data().status === "draft" ).
+    const bookList = await savedBookList.docs.filter((doc)=> doc.data().status === "published" || doc.data().status === "draft" ).
     map((doc) => ({
       id: doc.id,
       ...doc.data(),

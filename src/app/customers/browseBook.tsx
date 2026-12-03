@@ -10,123 +10,19 @@ import {
   Animated,
   Easing,
   useWindowDimensions,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { getAllBooks } from "@/service/bookService";
+import { Book } from "@/DTO/bookDTO";
 
 /* ---------- Sample data (UI only, no backend) ---------- */
-type Book = {
-  id: string;
-  title: string;
-  author: string;
-  genre: string;
-  rating: number;
-  pages: number;
-  readers: string;
-  description: string;
-  colors: [string, string];
-};
 
-const BOOKS: Book[] = [
-  {
-    id: "1",
-    title: "Echoes of Tomorrow",
-    author: "Nethmi Perera",
-    genre: "Sci-Fi",
-    rating: 4.8,
-    pages: 342,
-    readers: "12.4k",
-    description:
-      "In 2087, a young archivist discovers a message sent from her own future. As the city around her fades into silence, she must decide whether to follow the echoes or erase them forever. A breathtaking story about time, memory and the choices that define us.",
-    colors: ["#7C3AED", "#22D3EE"],
-  },
-  {
-    id: "2",
-    title: "The Midnight Garden",
-    author: "Kasun Silva",
-    genre: "Fantasy",
-    rating: 4.6,
-    pages: 288,
-    readers: "9.1k",
-    description:
-      "Every night at midnight, a hidden garden opens behind an old library. Inside, the flowers whisper secrets and the paths rearrange themselves. One curious girl steps in and finds a world that has been waiting for her.",
-    colors: ["#F472B6", "#FB923C"],
-  },
-  {
-    id: "3",
-    title: "Letters to the Sea",
-    author: "Dilani Fernando",
-    genre: "Romance",
-    rating: 4.7,
-    pages: 256,
-    readers: "15.2k",
-    description:
-      "Two strangers on opposite coasts begin sending letters in bottles. Across storms, seasons and silence, a quiet love grows, one handwritten page at a time.",
-    colors: ["#A78BFA", "#F472B6"],
-  },
-  {
-    id: "4",
-    title: "Shadow of the Clocktower",
-    author: "Ravindu Jayasinghe",
-    genre: "Mystery",
-    rating: 4.5,
-    pages: 394,
-    readers: "7.8k",
-    description:
-      "When the clocktower strikes thirteen, someone in the village disappears. Detective Mira has seven days to uncover a secret the whole town has agreed to forget.",
-    colors: ["#22D3EE", "#34D399"],
-  },
-  {
-    id: "5",
-    title: "Atomic Mindset",
-    author: "Sachini Wijesekara",
-    genre: "Self-Growth",
-    rating: 4.9,
-    pages: 210,
-    readers: "21.0k",
-    description:
-      "A practical and inspiring guide to building tiny habits that compound into a remarkable life. Short chapters, clear ideas and exercises you can start today.",
-    colors: ["#FB923C", "#FBBF24"],
-  },
-  {
-    id: "6",
-    title: "Neon Horizon",
-    author: "Tharindu Bandara",
-    genre: "Sci-Fi",
-    rating: 4.4,
-    pages: 372,
-    readers: "6.3k",
-    description:
-      "In a city powered by dreams, a rogue engineer finds a way to steal them. A fast, glowing thriller about technology, rebellion and what makes us human.",
-    colors: ["#7C3AED", "#F472B6"],
-  },
-  {
-    id: "7",
-    title: "The Dragon's Apprentice",
-    author: "Amaya Rathnayake",
-    genre: "Fantasy",
-    rating: 4.7,
-    pages: 418,
-    readers: "11.7k",
-    description:
-      "Nobody has trained with a dragon in a thousand years, until a village orphan answers its call. Together they must stop an ancient war from waking.",
-    colors: ["#F472B6", "#7C3AED"],
-  },
-  {
-    id: "8",
-    title: "Quiet Hearts",
-    author: "Dilani Fernando",
-    genre: "Romance",
-    rating: 4.3,
-    pages: 240,
-    readers: "5.2k",
-    description:
-      "A shy bookshop owner and a famous pianist share one rainy evening and one unforgettable song. A gentle story about courage and second chances.",
-    colors: ["#FB923C", "#F472B6"],
-  },
-];
+
+
 
 const GENRES = ["All", "Fantasy", "Sci-Fi", "Romance", "Mystery", "Self-Growth"];
 
@@ -293,8 +189,8 @@ function BookDetail({
               <Animated.View style={[styles.dTiles, rise]}>
                 {[
                   { icon: "star", label: "Rating", value: book.rating.toFixed(1), color: C.warn },
-                  { icon: "document-text-outline", label: "Pages", value: String(book.pages), color: C.accent2 },
-                  { icon: "eye-outline", label: "Readers", value: book.readers, color: C.pink },
+                  { icon: "document-text-outline", label: "Pages", color: C.accent2 },
+                  { icon: "eye-outline", label: "Readers", color: C.pink },
                 ].map((t) => (
                   <View key={t.label} style={styles.dTile}>
                     <Ionicons name={t.icon as any} size={17} color={t.color} />
@@ -338,9 +234,11 @@ function BookDetail({
 }
 
 /* ---------- Screen ---------- */
+
 export default function BrowseBooks() {
   const router = useRouter();
   const { width } = useWindowDimensions();
+
   const contentW = Math.min(width, 520) - 44;
   const gridW = (contentW - 14) / 2;
   const featW = contentW * 0.82;
@@ -348,49 +246,226 @@ export default function BrowseBooks() {
   const [query, setQuery] = useState("");
   const [genre, setGenre] = useState("All");
   const [favs, setFavs] = useState<string[]>([]);
+  const [books, setBooks] = useState<Book[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
 
-  const detailBook = BOOKS.find((b) => b.id === detailId) ?? null;
+  const detailBook = books.find((b) => b.id === detailId) ?? null;
 
   const enter = useRef(new Animated.Value(0)).current;
+
+  // Screen animation
   useEffect(() => {
-    Animated.timing(enter, { toValue: 1, duration: 900, easing: Easing.out(Easing.exp), useNativeDriver: true }).start();
+    Animated.timing(enter, {
+      toValue: 1,
+      duration: 900,
+      easing: Easing.out(Easing.exp),
+      useNativeDriver: true,
+    }).start();
   }, []);
+
+  // Load books from Firestore
+  useEffect(() => {
+    let mounted = true;
+
+    const loadBooks = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const savedBookList = await getAllBooks();
+
+        if (mounted) {
+          setBooks(savedBookList ?? []);
+        }
+      } catch (error) {
+        console.log("Error loading books:", error);
+
+        if (mounted) {
+          setError("Unable to load books. Please try again.");
+        }
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadBooks();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const fade = {
     opacity: enter,
-    transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) }],
+    transform: [
+      {
+        translateY: enter.interpolate({
+          inputRange: [0, 1],
+          outputRange: [30, 0],
+        }),
+      },
+    ],
   };
 
-  const toggleFav = (id: string) =>
-    setFavs((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const toggleFav = (id: string) => {
+    setFavs((prev) =>
+      prev.includes(id)
+        ? prev.filter((x) => x !== id)
+        : [...prev, id]
+    );
+  };
 
-  const featured = useMemo(() => [...BOOKS].sort((a, b) => b.rating - a.rating).slice(0, 4), []);
+  // Customer should see published books only
+  const publishedBooks = useMemo(
+    () => books.filter((book) => book.status === "published"),
+    [books]
+  );
 
+  // IMPORTANT: Recalculate when books change
+  const featured = useMemo(
+    () =>
+      [...publishedBooks]
+        .sort((a, b) => b.rating - a.rating)
+        .slice(0, 4),
+    [publishedBooks]
+  );
+
+  // Search and genre filtering
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return BOOKS.filter(
-      (b) =>
-        (genre === "All" || b.genre === genre) &&
-        (!q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)),
+
+    return publishedBooks.filter(
+      (book) =>
+        (genre === "All" || book.genre === genre) &&
+        (!q ||
+          book.title.toLowerCase().includes(q) ||
+          book.author.toLowerCase().includes(q))
     );
-  }, [query, genre]);
+  }, [publishedBooks, query, genre]);
 
   const showFeatured = genre === "All" && !query.trim();
+
+  // Loading screen
+  if (loading) {
+    return (
+      <View style={styles.loadingScreen}>
+        <LinearGradient
+          colors={["#21143D", "#07070B", "#101C30"]}
+          style={StyleSheet.absoluteFill}
+        />
+
+        <View style={styles.loaderGlow} />
+
+        <View style={styles.loaderIcon}>
+          <LinearGradient
+            colors={["#A78BFA", "#22D3EE"]}
+            style={styles.loaderIconGradient}
+          >
+            <Ionicons name="book" size={36} color="#fff" />
+          </LinearGradient>
+        </View>
+
+        <Text style={styles.loaderTitle}>Opening your library</Text>
+
+        <Text style={styles.loaderSubtitle}>
+          Finding amazing stories for you...
+        </Text>
+
+        <ActivityIndicator
+          size="large"
+          color={C.accent2}
+          style={{ marginTop: 28 }}
+        />
+
+        <Text style={styles.loaderFooter}>
+          PLEASE WAIT A MOMENT
+        </Text>
+      </View>
+    );
+  }
+
+  // Error screen
+  if (error) {
+    return (
+      <View style={styles.loadingScreen}>
+        <View style={styles.emptyIcon}>
+          <Ionicons
+            name="cloud-offline-outline"
+            size={34}
+            color={C.danger}
+          />
+        </View>
+
+        <Text style={styles.loaderTitle}>Something went wrong</Text>
+
+        <Text style={styles.loaderSubtitle}>{error}</Text>
+
+        <Pressable
+          style={styles.retryButton}
+          onPress={() => {
+            setLoading(true);
+            setError(null);
+
+            getAllBooks()
+              .then((data) => setBooks(data ?? []))
+              .catch((err) => {
+                console.log(err);
+                setError("Unable to load books. Please try again.");
+              })
+              .finally(() => setLoading(false));
+          }}
+        >
+          <Ionicons name="refresh" size={18} color="#fff" />
+          <Text style={styles.retryText}>Try Again</Text>
+        </Pressable>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.root}>
       {/* Aurora background */}
       <LinearGradient
         colors={["rgba(124,58,237,0.55)", "transparent"]}
-        style={[styles.orb, { width: width * 1.2, height: width * 1.2, top: -width * 0.5, left: -width * 0.4 }]}
+        style={[
+          styles.orb,
+          {
+            width: width * 1.2,
+            height: width * 1.2,
+            top: -width * 0.5,
+            left: -width * 0.4,
+          },
+        ]}
       />
+
       <LinearGradient
         colors={["rgba(34,211,238,0.30)", "transparent"]}
-        style={[styles.orb, { width: width * 1.1, height: width * 1.1, bottom: -width * 0.5, right: -width * 0.5 }]}
+        style={[
+          styles.orb,
+          {
+            width: width * 1.1,
+            height: width * 1.1,
+            bottom: -width * 0.5,
+            right: -width * 0.5,
+          },
+        ]}
       />
+
       <LinearGradient
         colors={["rgba(244,114,182,0.24)", "transparent"]}
-        style={[styles.orb, { width: width * 0.8, height: width * 0.8, top: "38%", right: -width * 0.45 }]}
+        style={[
+          styles.orb,
+          {
+            width: width * 0.8,
+            height: width * 0.8,
+            top: "38%",
+            right: -width * 0.45,
+          },
+        ]}
       />
 
       <SafeAreaView style={{ flex: 1 }}>
@@ -403,21 +478,38 @@ export default function BrowseBooks() {
             <View style={styles.container}>
               {/* Top bar */}
               <View style={styles.topBar}>
-                <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={10}>
+                <Pressable
+                  onPress={() => router.back()}
+                  style={styles.iconBtn}
+                  hitSlop={10}
+                >
                   <Ionicons name="chevron-back" size={22} color="#fff" />
                 </Pressable>
+
                 <View style={styles.pill}>
                   <Ionicons name="heart" size={14} color={C.pink} />
-                  <Text style={styles.pillText}>{favs.length} saved</Text>
+                  <Text style={styles.pillText}>
+                    {favs.length} saved
+                  </Text>
                 </View>
               </View>
 
-              <Text style={styles.title}>Discover{"\n"}your next read</Text>
-              <Text style={styles.subtitle}>Browse stories picked for you.</Text>
+              <Text style={styles.title}>
+                Discover{"\n"}your next read
+              </Text>
+
+              <Text style={styles.subtitle}>
+                Browse stories picked for you.
+              </Text>
 
               {/* Search */}
               <View style={styles.search}>
-                <Ionicons name="search-outline" size={20} color={C.muted} />
+                <Ionicons
+                  name="search-outline"
+                  size={20}
+                  color={C.muted}
+                />
+
                 <TextInput
                   value={query}
                   onChangeText={setQuery}
@@ -427,9 +519,14 @@ export default function BrowseBooks() {
                   selectionColor={C.accent}
                   autoCorrect={false}
                 />
+
                 {query.length > 0 && (
                   <Pressable onPress={() => setQuery("")} hitSlop={10}>
-                    <Ionicons name="close-circle" size={18} color={C.muted} />
+                    <Ionicons
+                      name="close-circle"
+                      size={18}
+                      color={C.muted}
+                    />
                   </Pressable>
                 )}
               </View>
@@ -443,22 +540,41 @@ export default function BrowseBooks() {
               >
                 {GENRES.map((g) => {
                   const on = genre === g;
+
                   return (
-                    <Pressable key={g} onPress={() => setGenre(g)} style={[styles.chip, on && styles.chipOn]}>
-                      <Text style={[styles.chipText, on && styles.chipTextOn]}>{g}</Text>
+                    <Pressable
+                      key={g}
+                      onPress={() => setGenre(g)}
+                      style={[styles.chip, on && styles.chipOn]}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          on && styles.chipTextOn,
+                        ]}
+                      >
+                        {g}
+                      </Text>
                     </Pressable>
                   );
                 })}
               </ScrollView>
 
-              {/* Featured carousel */}
-              {showFeatured && (
+              {/* Featured books */}
+              {showFeatured && featured.length > 0 && (
                 <>
                   <View style={styles.sectionRow}>
                     <Text style={styles.sectionTitle}>Top rated</Text>
+
                     <View style={styles.sectionTag}>
-                      <Ionicons name="flame" size={13} color={C.warn} />
-                      <Text style={styles.sectionTagText}>Trending</Text>
+                      <Ionicons
+                        name="flame"
+                        size={13}
+                        color={C.warn}
+                      />
+                      <Text style={styles.sectionTagText}>
+                        Trending
+                      </Text>
                     </View>
                   </View>
 
@@ -466,12 +582,18 @@ export default function BrowseBooks() {
                     horizontal
                     showsHorizontalScrollIndicator={false}
                     style={styles.bleed}
-                    contentContainerStyle={{ paddingHorizontal: 22, gap: 14 }}
+                    contentContainerStyle={{
+                      paddingHorizontal: 22,
+                      gap: 14,
+                    }}
                     snapToInterval={featW + 14}
                     decelerationRate="fast"
                   >
                     {featured.map((b, i) => (
-                      <PressScale key={b.id} onPress={() => setDetailId(b.id)}>
+                      <PressScale
+                        key={b.id}
+                        onPress={() => setDetailId(b.id)}
+                      >
                         <LinearGradient
                           colors={b.colors}
                           start={{ x: 0, y: 0 }}
@@ -483,23 +605,54 @@ export default function BrowseBooks() {
 
                           <View style={styles.featTop}>
                             <View style={styles.featRank}>
-                              <Text style={styles.featRankText}>#{i + 1}</Text>
+                              <Text style={styles.featRankText}>
+                                #{i + 1}
+                              </Text>
                             </View>
-                            <Heart on={favs.includes(b.id)} onPress={() => toggleFav(b.id)} />
+
+                            <Heart
+                              on={favs.includes(b.id)}
+                              onPress={() => toggleFav(b.id)}
+                            />
                           </View>
 
                           <View style={styles.featIconWrap}>
-                            <Ionicons name="book" size={30} color="#fff" />
+                            <Ionicons
+                              name="book"
+                              size={30}
+                              color="#fff"
+                            />
                           </View>
 
                           <View style={{ marginTop: "auto" }}>
-                            <Text style={styles.featGenre}>{b.genre.toUpperCase()}</Text>
-                            <Text style={styles.featTitle} numberOfLines={2}>{b.title}</Text>
+                            <Text style={styles.featGenre}>
+                              {b.genre.toUpperCase()}
+                            </Text>
+
+                            <Text
+                              style={styles.featTitle}
+                              numberOfLines={2}
+                            >
+                              {b.title}
+                            </Text>
+
                             <View style={styles.featBottom}>
-                              <Text style={styles.featAuthor} numberOfLines={1}>{b.author}</Text>
+                              <Text
+                                style={styles.featAuthor}
+                                numberOfLines={1}
+                              >
+                                {b.author}
+                              </Text>
+
                               <View style={styles.featRating}>
-                                <Ionicons name="star" size={13} color={C.warn} />
-                                <Text style={styles.featRatingText}>{b.rating.toFixed(1)}</Text>
+                                <Ionicons
+                                  name="star"
+                                  size={13}
+                                  color={C.warn}
+                                />
+                                <Text style={styles.featRatingText}>
+                                  {b.rating.toFixed(1)}
+                                </Text>
                               </View>
                             </View>
                           </View>
@@ -510,39 +663,92 @@ export default function BrowseBooks() {
                 </>
               )}
 
-              {/* All books grid */}
+              {/* All books */}
               <View style={styles.sectionRow}>
-                <Text style={styles.sectionTitle}>{genre === "All" ? "All books" : genre}</Text>
-                <Text style={styles.sectionHint}>{visible.length} found</Text>
+                <Text style={styles.sectionTitle}>
+                  {genre === "All" ? "All books" : genre}
+                </Text>
+
+                <Text style={styles.sectionHint}>
+                  {visible.length} found
+                </Text>
               </View>
 
               {visible.length === 0 ? (
                 <View style={styles.empty}>
                   <View style={styles.emptyIcon}>
-                    <Ionicons name="book-outline" size={30} color={C.accent} />
+                    <Ionicons
+                      name="book-outline"
+                      size={30}
+                      color={C.accent}
+                    />
                   </View>
-                  <Text style={styles.emptyTitle}>No books found</Text>
-                  <Text style={styles.emptyText}>Try a different search or genre.</Text>
+
+                  <Text style={styles.emptyTitle}>
+                    No books found
+                  </Text>
+
+                  <Text style={styles.emptyText}>
+                    {publishedBooks.length === 0
+                      ? "No published books are available yet."
+                      : "Try a different search or genre."}
+                  </Text>
                 </View>
               ) : (
                 <View style={styles.grid}>
                   {visible.map((b) => (
-                    <PressScale key={b.id} style={[styles.gCard, { width: gridW }]} onPress={() => setDetailId(b.id)}>
+                    <PressScale
+                      key={b.id}
+                      style={[
+                        styles.gCard,
+                        { width: gridW },
+                      ]}
+                      onPress={() => setDetailId(b.id)}
+                    >
                       <View>
-                        <Cover book={b} style={{ width: "100%", height: gridW * 1.25 }} iconSize={28} />
+                        <Cover
+                          book={b}
+                          style={{
+                            width: "100%",
+                            height: gridW * 1.25,
+                          }}
+                          iconSize={28}
+                        />
+
                         <View style={styles.gHeart}>
-                          <Heart on={favs.includes(b.id)} onPress={() => toggleFav(b.id)} size={34} />
+                          <Heart
+                            on={favs.includes(b.id)}
+                            onPress={() => toggleFav(b.id)}
+                            size={34}
+                          />
                         </View>
                       </View>
-                      <Text style={styles.gTitle} numberOfLines={1}>{b.title}</Text>
-                      <Text style={styles.gAuthor} numberOfLines={1}>{b.author}</Text>
+
+                      <Text style={styles.gTitle} numberOfLines={1}>
+                        {b.title}
+                      </Text>
+
+                      <Text style={styles.gAuthor} numberOfLines={1}>
+                        {b.author}
+                      </Text>
+
                       <View style={styles.gMeta}>
                         <View style={styles.gRating}>
-                          <Ionicons name="star" size={13} color={C.warn} />
-                          <Text style={styles.gRatingText}>{b.rating.toFixed(1)}</Text>
+                          <Ionicons
+                            name="star"
+                            size={13}
+                            color={C.warn}
+                          />
+
+                          <Text style={styles.gRatingText}>
+                            {b.rating.toFixed(1)}
+                          </Text>
                         </View>
+
                         <View style={styles.gGenre}>
-                          <Text style={styles.gGenreText}>{b.genre}</Text>
+                          <Text style={styles.gGenreText}>
+                            {b.genre}
+                          </Text>
                         </View>
                       </View>
                     </PressScale>
@@ -563,6 +769,7 @@ export default function BrowseBooks() {
     </View>
   );
 }
+
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg, overflow: "hidden" },
@@ -670,6 +877,80 @@ const styles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.25)",
     backgroundColor: "rgba(0,0,0,0.28)",
   },
+  loadingScreen: {
+  flex: 1,
+  backgroundColor: C.bg,
+  justifyContent: "center",
+  alignItems: "center",
+  padding: 25,
+  overflow: "hidden",
+},
+
+loaderGlow: {
+  position: "absolute",
+  width: 230,
+  height: 230,
+  borderRadius: 115,
+  backgroundColor: "rgba(167,139,250,0.12)",
+},
+
+loaderIcon: {
+  width: 90,
+  height: 90,
+  borderRadius: 28,
+  overflow: "hidden",
+  marginBottom: 28,
+  shadowColor: C.accent,
+  shadowOpacity: 0.6,
+  shadowRadius: 25,
+  elevation: 12,
+},
+
+loaderIconGradient: {
+  flex: 1,
+  justifyContent: "center",
+  alignItems: "center",
+},
+
+loaderTitle: {
+  color: C.text,
+  fontSize: 23,
+  fontWeight: "800",
+  textAlign: "center",
+},
+
+loaderSubtitle: {
+  color: C.muted,
+  fontSize: 14,
+  marginTop: 10,
+  textAlign: "center",
+  lineHeight: 22,
+},
+
+loaderFooter: {
+  color: C.accent2,
+  fontSize: 10,
+  fontWeight: "800",
+  letterSpacing: 2,
+  marginTop: 22,
+},
+
+retryButton: {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 8,
+  backgroundColor: C.accent,
+  paddingHorizontal: 22,
+  paddingVertical: 13,
+  borderRadius: 25,
+  marginTop: 25,
+},
+
+retryText: {
+  color: "#fff",
+  fontSize: 14,
+  fontWeight: "800",
+},
 
   /* featured */
   feat: {

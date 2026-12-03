@@ -109,7 +109,7 @@ export default function CustomerDashboard() {
       colors: ["#A78BFA", "#F472B6"],
       action: "My Reviews",
       onPress: () => {
-        // router.push("/customers/browseBook")
+        router.push("/customers/customerReviews")
       },
     },
     {
