@@ -21,11 +21,6 @@ import { Book } from "@/DTO/bookDTO";
 
 /* ---------- Sample data (UI only, no backend) ---------- */
 
-
-
-
-const GENRES = ["All", "Fantasy", "Sci-Fi", "Romance", "Mystery", "Self-Growth"];
-
 const C = {
   bg: "#07070B",
   text: "#FFFFFF",
@@ -538,26 +533,6 @@ export default function BrowseBooks() {
                 style={styles.bleed}
                 contentContainerStyle={styles.chipsRow}
               >
-                {GENRES.map((g) => {
-                  const on = genre === g;
-
-                  return (
-                    <Pressable
-                      key={g}
-                      onPress={() => setGenre(g)}
-                      style={[styles.chip, on && styles.chipOn]}
-                    >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          on && styles.chipTextOn,
-                        ]}
-                      >
-                        {g}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
               </ScrollView>
 
               {/* Featured books */}
