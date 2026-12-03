@@ -53,6 +53,8 @@ export default function AdminDashboard() {
   const { width } = useWindowDimensions();
 
   const enter = useRef(new Animated.Value(0)).current;
+  const pulse = useRef(new Animated.Value(0)).current;
+
   useEffect(() => {
     Animated.timing(enter, {
       toValue: 1,
@@ -60,11 +62,23 @@ export default function AdminDashboard() {
       easing: Easing.out(Easing.exp),
       useNativeDriver: true,
     }).start();
+
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 1600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0, duration: 1600, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
   }, []);
+
   const fade = {
     opacity: enter,
     transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) }],
   };
+  const dotScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.7] });
+  const dotOpacity = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.9, 0.25] });
 
   const handleLogout = async () => {
     try {
@@ -96,24 +110,17 @@ export default function AdminDashboard() {
       colors: ["#F472B6", "#FB923C"],
       route: "/admin/manageUser",
     },
-    {
-      title: "Manage Reviews",
-      desc: "Moderate ratings and reviews",
-      icon: "star",
-      colors: ["#A78BFA", "#F472B6"],
-      route: "/admin/reviews",
-    },
   ];
 
   const stats: {
     label: string;
     value: string;
     icon: keyof typeof Ionicons.glyphMap;
-    color: string;
+    colors: [string, string];
+    bars: number[];
   }[] = [
-    { label: "Total Books", value: "120", icon: "library-outline", color: C.accent },
-    { label: "Total Users", value: "85", icon: "people-outline", color: C.accent2 },
-    { label: "Reviews", value: "240", icon: "star-outline", color: "#FBBF24" },
+    { label: "Total Books", value: "120", icon: "library-outline", colors: ["#7C3AED", "#22D3EE"], bars: [0.4, 0.65, 0.5, 0.85, 0.7, 1] },
+    { label: "Total Users", value: "85", icon: "people-outline", colors: ["#F472B6", "#FB923C"], bars: [0.55, 0.4, 0.7, 0.6, 0.9, 0.8] },
   ];
 
   return (
@@ -139,7 +146,10 @@ export default function AdminDashboard() {
             <View style={styles.header}>
               <View>
                 <View style={styles.pill}>
-                  <View style={styles.dot} />
+                  <View style={styles.dotWrap}>
+                    <Animated.View style={[styles.dotPulse, { opacity: dotOpacity, transform: [{ scale: dotScale }] }]} />
+                    <View style={styles.dot} />
+                  </View>
                   <Text style={styles.pillText}>Bookora Admin</Text>
                 </View>
                 <Text style={styles.title}>Dashboard{"\n"}Overview</Text>
@@ -169,8 +179,27 @@ export default function AdminDashboard() {
             <View style={styles.statsContainer}>
               {stats.map((s) => (
                 <View key={s.label} style={styles.statCard}>
-                  <View style={[styles.statIcon, { backgroundColor: s.color + "26" }]}>
-                    <Ionicons name={s.icon} size={20} color={s.color} />
+                  <LinearGradient
+                    colors={[s.colors[0] + "33", "transparent"]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <View style={styles.statTop}>
+                    <LinearGradient colors={s.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.statIcon}>
+                      <Ionicons name={s.icon} size={20} color="#fff" />
+                    </LinearGradient>
+                    <View style={styles.bars}>
+                      {s.bars.map((h, i) => (
+                        <View
+                          key={i}
+                          style={[
+                            styles.bar,
+                            { height: 6 + h * 24, backgroundColor: s.colors[i % 2 === 0 ? 0 : 1], opacity: 0.35 + h * 0.65 },
+                          ]}
+                        />
+                      ))}
+                    </View>
                   </View>
                   <Text style={styles.statNumber}>{s.value}</Text>
                   <Text style={styles.statLabel}>{s.label}</Text>
@@ -179,12 +208,15 @@ export default function AdminDashboard() {
             </View>
 
             {/* Management */}
-            <Text style={styles.sectionTitle}>Management</Text>
+            <View style={styles.sectionRow}>
+              <Text style={styles.sectionTitle}>Management</Text>
+              <Text style={styles.sectionHint}>{menuItems.length} tools</Text>
+            </View>
 
             <View style={{ gap: 12 }}>
-              {menuItems.map((item, index) => (
+              {menuItems.map((item) => (
                 <PressScale
-                  key={index}
+                  key={item.title}
                   style={styles.menuItem}
                   onPress={() => router.push(item.route as any)}
                 >
@@ -237,7 +269,7 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 10,
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 999,
@@ -245,6 +277,8 @@ const styles = StyleSheet.create({
     borderColor: C.border,
     backgroundColor: C.glass,
   },
+  dotWrap: { width: 14, height: 14, alignItems: "center", justifyContent: "center" },
+  dotPulse: { position: "absolute", width: 9, height: 9, borderRadius: 5, backgroundColor: C.accent2 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.accent2 },
   pillText: { color: C.muted, fontSize: 12.5, fontWeight: "600", letterSpacing: 0.3 },
   title: {
@@ -312,32 +346,30 @@ const styles = StyleSheet.create({
   statsContainer: { flexDirection: "row", gap: 12, marginBottom: 28 },
   statCard: {
     flex: 1,
-    paddingVertical: 16,
-    paddingHorizontal: 12,
-    borderRadius: 24,
+    padding: 16,
+    borderRadius: 26,
+    overflow: "hidden",
     borderWidth: 1,
     borderColor: C.border,
     backgroundColor: C.glass,
   },
+  statTop: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 16 },
   statIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 13,
+    width: 42,
+    height: 42,
+    borderRadius: 15,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 14,
   },
-  statNumber: { fontSize: 27, fontWeight: "800", color: C.text, letterSpacing: -0.9 },
-  statLabel: { fontSize: 12, color: C.muted, marginTop: 3 },
+  bars: { flexDirection: "row", alignItems: "flex-end", gap: 3, height: 30 },
+  bar: { width: 4, borderRadius: 2 },
+  statNumber: { fontSize: 34, fontWeight: "800", color: C.text, letterSpacing: -1.2 },
+  statLabel: { fontSize: 13, color: C.muted, marginTop: 3 },
 
   /* section */
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: "800",
-    color: C.text,
-    letterSpacing: -0.4,
-    marginBottom: 14,
-  },
+  sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 },
+  sectionTitle: { fontSize: 20, fontWeight: "800", color: C.text, letterSpacing: -0.4 },
+  sectionHint: { fontSize: 12.5, color: C.muted, fontWeight: "600" },
 
   /* menu */
   menuItem: {

@@ -20,6 +20,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { deleteSavedBookService, getAllBooks, saveNewBook, updateBook } from "@/service/bookService";
 import { Book, CreateBook, Status } from "@/DTO/bookDTO";
+import { useAuth } from "@/context/AuthContext";
 
 /* ---------- Types & sample data (UI only, no backend) ---------- */
 
@@ -540,6 +541,23 @@ function BookDetail({
 
 /* ---------- Screen ---------- */
 export default function ManageBooks() {
+
+    const { user, loading: authLoading,role } = useAuth();
+
+    if (authLoading) {
+  return <Text>Loading...</Text>;
+}
+
+if (role !== "admin") {
+  return (
+    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+      <Ionicons name="lock-closed-outline" size={45} color={C.danger} />
+      <Text style={{ color: "#fff", marginTop: 15 }}>
+        Access Denied
+      </Text>
+    </View>
+  );
+}
   const router = useRouter();
   const { width } = useWindowDimensions();
 

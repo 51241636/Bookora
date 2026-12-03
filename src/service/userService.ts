@@ -1,7 +1,7 @@
 import { auth, db } from "@/config/firebaseConfig";
-import { User } from "@/DTO/userDTO";
+import { CreateUser, User } from "@/DTO/userDTO";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { collection, doc, getDocs, setDoc } from "firebase/firestore";
+import { collection, doc, getDocs, setDoc, updateDoc } from "firebase/firestore";
 
 
 export const registerUser=async(name:string,email:string, password:string,role:string)=>{
@@ -36,3 +36,12 @@ export const getAllUsers = async () => {
     throw error;
   }
 };
+
+
+export const updateUser=async(id:string,userData:Partial<CreateUser>)=>{
+    try{
+        const updatedBookDt=await updateDoc(doc(db,"users",id),userData)
+    }catch(error){
+        throw error;
+    }
+}

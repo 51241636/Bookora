@@ -1,4 +1,4 @@
-export type Role ="author" | "customer";
+export type Role = "admin" | "author" | "customer";
 export type UStatus = "active" | "blocked";
 
 export type User = {
@@ -7,7 +7,7 @@ export type User = {
   email: string;
   password:string;
   role: Role;
-  status: UStatus;
+  status: UStatus ;
   joined: string;
   books: number;
   colors: [string, string];
