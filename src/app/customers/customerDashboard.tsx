@@ -119,7 +119,7 @@ export default function CustomerDashboard() {
       colors: ["#F472B6", "#FB923C"],
       action: "View Favorites",
       onPress: () => {
-        // router.push("/customer/favorites")
+        router.push("/customers/customerFavourite")
       },
     },
   ];

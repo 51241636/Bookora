@@ -18,6 +18,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { getAllBooks } from "@/service/bookService";
 import { Book } from "@/DTO/bookDTO";
+import { auth } from "@/config/firebaseConfig";
+import { getFavouriteBooks, toggleFavourite } from "@/service/favouriteService";
+
 
 /* ---------- Sample data (UI only, no backend) ---------- */
 
@@ -111,7 +114,7 @@ function BookDetail({
   book: Book | null;
   fav: boolean;
   onClose: () => void;
-  onToggleFav: (id: string) => void;
+  onToggleFav: (book:Book) => void;
 }) {
   const float = useRef(new Animated.Value(0)).current;
   const enter = useRef(new Animated.Value(0)).current;
@@ -205,7 +208,7 @@ function BookDetail({
             </ScrollView>
 
             <View style={styles.dActions}>
-              <Heart on={fav} onPress={() => onToggleFav(book.id)} size={56} />
+              <Heart on={fav} onPress={() => onToggleFav(book)} size={56} />
               <Pressable
                 onPress={onClose}
                 style={({ pressed }) => [styles.dMainWrap, pressed && { opacity: 0.9, transform: [{ scale: 0.97 }] }]}
@@ -268,11 +271,18 @@ export default function BrowseBooks() {
       try {
         setLoading(true);
         setError(null);
+        
 
         const savedBookList = await getAllBooks();
+        const favouriteBookList=await getFavouriteBooks();
 
         if (mounted) {
-          setBooks(savedBookList ?? []);
+           setBooks(savedBookList ?? []);
+           if(favouriteBookList){
+                setFavs(favouriteBookList.map((book) => book.id));
+           }
+            
+
         }
       } catch (error) {
         console.log("Error loading books:", error);
@@ -306,11 +316,18 @@ export default function BrowseBooks() {
     ],
   };
 
-  const toggleFav = (id: string) => {
+  const toggleFav = (book:Book) => {
+    console.log("book details",book)
+    const currentUserId = auth.currentUser?.uid;
+    if(currentUserId){
+          toggleFavourite(currentUserId,book)
+    }
+  
+    
     setFavs((prev) =>
-      prev.includes(id)
-        ? prev.filter((x) => x !== id)
-        : [...prev, id]
+      prev.includes(book.id)
+        ? prev.filter((x) => x !== book.id)
+        : [...prev, book.id]
     );
   };
 
@@ -587,7 +604,7 @@ export default function BrowseBooks() {
 
                             <Heart
                               on={favs.includes(b.id)}
-                              onPress={() => toggleFav(b.id)}
+                              onPress={() => toggleFav(b)}
                             />
                           </View>
 
@@ -693,7 +710,7 @@ export default function BrowseBooks() {
                         <View style={styles.gHeart}>
                           <Heart
                             on={favs.includes(b.id)}
-                            onPress={() => toggleFav(b.id)}
+                            onPress={() => toggleFav(b)}
                             size={34}
                           />
                         </View>
