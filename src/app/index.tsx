@@ -247,30 +247,30 @@ export default function login() {
   const [userLoading, setLoading] = useState(false);
   const [sessionAvailable, setSessionAvailable] = useState(false);
 
-  const { user, role, loading } = useAuth();
-useEffect(() => {
-  const checkSession = async () => {
-    try {
-      const loginTime = await AsyncStorage.getItem("loginTime");
+  const { user, role, loading, signInWithGoogle } = useAuth();
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const loginTime = await AsyncStorage.getItem("loginTime");
 
-      if (loginTime) {
-        const sevenDays = 7 * 24 * 60 * 60 * 1000;
-        const elapsedTime = Date.now() - Number(loginTime);
+        if (loginTime) {
+          const sevenDays = 7 * 24 * 60 * 60 * 1000;
+          const elapsedTime = Date.now() - Number(loginTime);
 
-        if (elapsedTime >= sevenDays) {
-          await signOut(auth);
-          await AsyncStorage.removeItem("loginTime");
+          if (elapsedTime >= sevenDays) {
+            await signOut(auth);
+            await AsyncStorage.removeItem("loginTime");
+          }
         }
+      } catch (error) {
+        console.log("Session checking error:", error);
+      } finally {
+        setSessionAvailable(true);
       }
-    } catch (error) {
-      console.log("Session checking error:", error);
-    } finally {
-      setSessionAvailable(true);
-    }
-  };
+    };
 
-  checkSession();
-}, []);
+    checkSession();
+  }, []);
 
   const enter = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -299,6 +299,8 @@ useEffect(() => {
       return;
     }
     try {
+      console.log("email :", email);
+      console.log("email :", password);
       setLoading(true);
       const validUser = await signInWithEmailAndPassword(
         auth,
@@ -327,29 +329,51 @@ useEffect(() => {
         Alert.alert("Error", "User role not found");
       }
     } catch (error: any) {
-      console.log("Login Error:", error);
+      console.log("Firebase Auth Error Code:", error.code);
+      console.log("Firebase Auth Error Message:", error.message);
+      console.log("Full Error:", error);
+      //   console.log("Login Error:", error);
 
-      if (error.code === "auth/invalid-credential") {
-        Alert.alert("Login Failed", "Invalid email or password");
-      } else if (error.code === "auth/network-request-failed") {
-        Alert.alert("Network Error", "Please check your internet connection");
-      } else {
-        Alert.alert("Login Failed", "Something went wrong. Please try again.");
-      }
+      //   if (error.code === "auth/invalid-credential") {
+      //     Alert.alert("Login Failed", "Invalid email or password");
+      //   } else if (error.code === "auth/network-request-failed") {
+      //     Alert.alert("Network Error", "Please check your internet connection");
+      //   } else {
+      //     Alert.alert("Login Failed", "Something went wrong. Please try again.");
+      //   }
     } finally {
-      setLoading(false);
+      //   setLoading(false);
     }
   };
 
-  if (loading || !sessionAvailable ) {
+  const handleGoogleLogin = async () => {
+    try {
+      const userRole = await signInWithGoogle();
+
+      if (userRole === "customer") {
+        router.replace("/customers/customerDashboard");
+      } else if (userRole === "admin") {
+        router.replace("/admin/adminDashboard");
+      } else {
+        Alert.alert("Login Error", "User role not found.");
+      }
+    } catch (error: any) {
+      console.log("Google Login Error:", error);
+
+      Alert.alert(
+        "Google Sign-In Failed",
+        error.message || "Please try again.",
+      );
+    }
+  };
+
+  if (loading || !sessionAvailable) {
     return (
       <View style={{ flex: 1, justifyContent: "center" }}>
         <ActivityIndicator size="large" color="#6C3CE9" />
       </View>
     );
   }
-
-  
 
   if (user && role === "admin") {
     return <Redirect href="/admin/adminDashboard" />;
@@ -488,10 +512,17 @@ useEffect(() => {
                 </View>
 
                 {/* Social */}
+
                 <View style={styles.socialRow}>
-                  {(["logo-google", "logo-apple", "logo-github"] as const).map(
+                  {(["logo-google"] as const).map(
                     (n) => (
-                      <PressScale key={n} style={styles.social}>
+                      <PressScale
+                        key={n}
+                        style={styles.social}
+                        onPress={
+                          n === "logo-google" ? handleGoogleLogin : undefined
+                        }
+                      >
                         <Ionicons name={n} size={22} color="#fff" />
                       </PressScale>
                     ),

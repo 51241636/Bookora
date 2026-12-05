@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "353619496797",
+    "project_id": "bookora-firebase",
+    "storage_bucket": "bookora-firebase.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:353619496797:android:529fa1f7fc5f6991ac62b4",
+        "android_client_info": {
+          "package_name": "com.pasinduinduvara.Bookora"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "353619496797-6f374oc5otd48eedn8gncgsec30eankc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDo7x2OhN4joHlDXzqeqa-RSWYfdFi6PlA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "353619496797-6f374oc5otd48eedn8gncgsec30eankc.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
