@@ -20,19 +20,18 @@ import { LinearGradient } from "expo-linear-gradient";
 import { BlurView } from "expo-blur";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { auth, db } from "../config/firebaseConfig"; // <- your firebase config file exporting `auth`
-import { doc, setDoc } from "firebase/firestore";
 import { registerUser } from "@/service/userService";
 
 const C = {
   bg: "#07070B",
   text: "#FFFFFF",
-  muted: "rgba(255,255,255,0.55)",
+  muted: "rgba(255,255,255,0.58)",
+  faint: "rgba(255,255,255,0.35)",
   border: "rgba(255,255,255,0.10)",
   glass: "rgba(255,255,255,0.05)",
   accent: "#A78BFA",
   accent2: "#22D3EE",
+  accent3: "#F472B6",
 };
 
 /* ---------- Press animation wrapper ---------- */
@@ -40,17 +39,33 @@ function PressScale({
   children,
   onPress,
   style,
+  disabled,
 }: {
   children: React.ReactNode;
   onPress?: () => void;
   style?: any;
+  disabled?: boolean;
 }) {
   const scale = useRef(new Animated.Value(1)).current;
   const to = (v: number) =>
-    Animated.spring(scale, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 6 }).start();
+    Animated.spring(scale, {
+      toValue: v,
+      useNativeDriver: true,
+      speed: 40,
+      bounciness: 6,
+    }).start();
   return (
-    <Pressable onPressIn={() => to(0.96)} onPressOut={() => to(1)} onPress={onPress}>
-      <Animated.View style={[style, { transform: [{ scale }] }]}>{children}</Animated.View>
+    <Pressable
+      disabled={disabled}
+      onPressIn={() => to(0.96)}
+      onPressOut={() => to(1)}
+      onPress={onPress}
+    >
+      <Animated.View
+        style={[style, { transform: [{ scale }], opacity: disabled ? 0.7 : 1 }]}
+      >
+        {children}
+      </Animated.View>
     </Pressable>
   );
 }
@@ -79,13 +94,29 @@ function FloatingInput({
       easing: Easing.out(Easing.cubic),
       useNativeDriver: false,
     }).start();
-    Animated.timing(focus, { toValue: focused ? 1 : 0, duration: 200, useNativeDriver: false }).start();
+    Animated.timing(focus, {
+      toValue: focused ? 1 : 0,
+      duration: 200,
+      useNativeDriver: false,
+    }).start();
   }, [focused, value]);
 
-  const labelTop = anim.interpolate({ inputRange: [0, 1], outputRange: [19, 9] });
-  const labelSize = anim.interpolate({ inputRange: [0, 1], outputRange: [16, 11.5] });
-  const borderColor = focus.interpolate({ inputRange: [0, 1], outputRange: [C.border, C.accent] });
-  const glow = focus.interpolate({ inputRange: [0, 1], outputRange: [0, 0.55] });
+  const labelTop = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [19, 9],
+  });
+  const labelSize = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [16, 11.5],
+  });
+  const borderColor = focus.interpolate({
+    inputRange: [0, 1],
+    outputRange: [C.border, C.accent],
+  });
+  const glow = focus.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 0.55],
+  });
 
   return (
     <Animated.View
@@ -100,11 +131,23 @@ function FloatingInput({
         },
       ]}
     >
-      <Ionicons name={icon} size={20} color={focused ? C.accent : C.muted} />
+      <View
+        style={[
+          styles.inputIcon,
+          focused && { backgroundColor: "rgba(167,139,250,0.18)" },
+        ]}
+      >
+        <Ionicons name={icon} size={18} color={focused ? C.accent : C.muted} />
+      </View>
       <View style={{ flex: 1, marginLeft: 12, justifyContent: "center" }}>
         <Animated.Text
           pointerEvents="none"
-          style={{ position: "absolute", top: labelTop, fontSize: labelSize, color: focused ? C.accent : C.muted }}
+          style={{
+            position: "absolute",
+            top: labelTop,
+            fontSize: labelSize,
+            color: focused ? C.accent : C.muted,
+          }}
         >
           {label}
         </Animated.Text>
@@ -165,17 +208,33 @@ export default function Register() {
   }, []);
   const fade = {
     opacity: enter,
-    transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [30, 0] }) }],
+    transform: [
+      {
+        translateY: enter.interpolate({
+          inputRange: [0, 1],
+          outputRange: [30, 0],
+        }),
+      },
+    ],
   };
 
   const strength = Math.min(
     4,
-    [password.length >= 8, /[A-Z]/.test(password), /[0-9]/.test(password), /[^A-Za-z0-9]/.test(password)].filter(
-      Boolean
-    ).length
+    [
+      password.length >= 8,
+      /[A-Z]/.test(password),
+      /[0-9]/.test(password),
+      /[^A-Za-z0-9]/.test(password),
+    ].filter(Boolean).length,
   );
   const strengthLabels = ["", "Weak", "Fair", "Good", "Strong"];
-  const strengthColors = ["transparent", "#F87171", "#FBBF24", "#22D3EE", "#34D399"];
+  const strengthColors = [
+    "transparent",
+    "#F87171",
+    "#FBBF24",
+    "#22D3EE",
+    "#34D399",
+  ];
 
   const handleRegister = async () => {
     setError("");
@@ -199,12 +258,13 @@ export default function Register() {
 
     try {
       setLoading(true);
-      await registerUser(name,email.trim(), password,"customer");
-    //   go to login
-      router.replace("/"); 
+      await registerUser(name, email.trim(), password, "customer");
+      // go to login
+      router.replace("/");
     } catch (e: any) {
-      await setError(friendlyError(e?.code));
-        Alert.alert("Registration Failed", error);
+      const message = friendlyError(e?.code);
+      setError(message);
+      Alert.alert("Registration Failed", message);
     } finally {
       setLoading(false);
     }
@@ -215,42 +275,81 @@ export default function Register() {
       {/* Aurora background */}
       <LinearGradient
         colors={["rgba(124,58,237,0.55)", "transparent"]}
-        style={[styles.orb, { width: width * 1.2, height: width * 1.2, top: -width * 0.5, right: -width * 0.4 }]}
+        style={[
+          styles.orb,
+          {
+            width: width * 1.2,
+            height: width * 1.2,
+            top: -width * 0.5,
+            right: -width * 0.4,
+          },
+        ]}
       />
       <LinearGradient
         colors={["rgba(34,211,238,0.32)", "transparent"]}
-        style={[styles.orb, { width: width * 1.1, height: width * 1.1, bottom: -width * 0.5, left: -width * 0.5 }]}
+        style={[
+          styles.orb,
+          {
+            width: width * 1.1,
+            height: width * 1.1,
+            bottom: -width * 0.5,
+            left: -width * 0.5,
+          },
+        ]}
       />
       <LinearGradient
         colors={["rgba(244,114,182,0.26)", "transparent"]}
-        style={[styles.orb, { width: width * 0.8, height: width * 0.8, top: "40%", left: -width * 0.45 }]}
+        style={[
+          styles.orb,
+          {
+            width: width * 0.8,
+            height: width * 0.8,
+            top: "40%",
+            left: -width * 0.45,
+          },
+        ]}
       />
 
       <SafeAreaView style={{ flex: 1 }}>
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
           <ScrollView
             contentContainerStyle={styles.scroll}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
             <Animated.View style={[styles.container, fade]}>
-              {/* Back button */}
-              <Pressable onPress={() => router.back()} style={styles.backBtn} hitSlop={10}>
-                <Ionicons name="chevron-back" size={22} color="#fff" />
-              </Pressable>
-
-              {/* Header */}
-              <View style={styles.header}>
+              {/* Top row: back + pill */}
+              <View style={styles.topRow}>
+                <Pressable
+                  onPress={() => router.back()}
+                  style={styles.backBtn}
+                  hitSlop={10}
+                >
+                  <Ionicons name="chevron-back" size={22} color="#fff" />
+                </Pressable>
                 <View style={styles.pill}>
                   <View style={styles.dot} />
                   <Text style={styles.pillText}>Join Pagelight</Text>
                 </View>
+              </View>
+
+              {/* Header */}
+              <View style={styles.header}>
                 <Text style={styles.title}>Create your{"\n"}account</Text>
-                <Text style={styles.subtitle}>Start rating and reviewing the books you love.</Text>
+                <Text style={styles.subtitle}>
+                  Start rating and reviewing the books you love.
+                </Text>
               </View>
 
               {/* Glass card */}
-              <BlurView intensity={Platform.OS === "ios" ? 40 : 25} tint="dark" style={styles.card}>
+              <BlurView
+                intensity={Platform.OS === "ios" ? 40 : 25}
+                tint="dark"
+                style={styles.card}
+              >
                 <View style={{ gap: 14 }}>
                   <FloatingInput
                     label="Full name"
@@ -276,11 +375,16 @@ export default function Register() {
                     secureTextEntry={!showPassword}
                     autoCapitalize="none"
                     right={
-                      <Pressable onPress={() => setShowPassword(!showPassword)} hitSlop={12}>
+                      <Pressable
+                        onPress={() => setShowPassword(!showPassword)}
+                        hitSlop={12}
+                      >
                         <Ionicons
-                          name={showPassword ? "eye-off-outline" : "eye-outline"}
+                          name={
+                            showPassword ? "eye-off-outline" : "eye-outline"
+                          }
                           size={20}
-                          color="rgba(255,255,255,0.55)"
+                          color={C.muted}
                         />
                       </Pressable>
                     }
@@ -295,12 +399,22 @@ export default function Register() {
                             key={i}
                             style={[
                               styles.strengthBar,
-                              { backgroundColor: i <= strength ? strengthColors[strength] : "rgba(255,255,255,0.12)" },
+                              {
+                                backgroundColor:
+                                  i <= strength
+                                    ? strengthColors[strength]
+                                    : "rgba(255,255,255,0.12)",
+                              },
                             ]}
                           />
                         ))}
                       </View>
-                      <Text style={[styles.strengthText, { color: strengthColors[strength] }]}>
+                      <Text
+                        style={[
+                          styles.strengthText,
+                          { color: strengthColors[strength] },
+                        ]}
+                      >
                         {strengthLabels[strength]} password
                       </Text>
                     </View>
@@ -316,7 +430,11 @@ export default function Register() {
                     right={
                       confirm.length > 0 ? (
                         <Ionicons
-                          name={confirm === password ? "checkmark-circle" : "close-circle"}
+                          name={
+                            confirm === password
+                              ? "checkmark-circle"
+                              : "close-circle"
+                          }
                           size={20}
                           color={confirm === password ? "#22D3EE" : "#F87171"}
                         />
@@ -326,52 +444,72 @@ export default function Register() {
                 </View>
 
                 {/* Terms */}
-                <Pressable style={styles.checkRow} onPress={() => setAgree(!agree)}>
+                <Pressable
+                  style={styles.checkRow}
+                  onPress={() => setAgree(!agree)}
+                >
                   <View style={[styles.checkbox, agree && styles.checkboxOn]}>
-                    {agree && <Ionicons name="checkmark" size={14} color="#0B0B12" />}
+                    {agree && (
+                      <Ionicons name="checkmark" size={14} color="#0B0B12" />
+                    )}
                   </View>
                   <Text style={styles.checkText}>
-                    I agree to the <Text style={styles.checkLink}>Terms</Text> and{" "}
-                    <Text style={styles.checkLink}>Privacy Policy</Text>
+                    I agree to the <Text style={styles.checkLink}>Terms</Text>{" "}
+                    and <Text style={styles.checkLink}>Privacy Policy</Text>
                   </Text>
                 </Pressable>
 
                 {/* Error */}
                 {!!error && (
                   <View style={styles.errorBox}>
-                    <Ionicons name="alert-circle-outline" size={18} color="#F87171" />
+                    <Ionicons
+                      name="alert-circle-outline"
+                      size={18}
+                      color="#F87171"
+                    />
                     <Text style={styles.errorText}>{error}</Text>
                   </View>
                 )}
 
                 {/* Create account button */}
-                <PressScale onPress={loading ? undefined : handleRegister} style={[styles.primary, loading && { opacity: 0.7 }]}>
-                  {loading ? (
-                    <ActivityIndicator color="#0B0B12" />
-                  ) : (
-                    <>
-                      <Text style={styles.primaryText}>Create account</Text>
-                      <View style={styles.arrow}>
-                        <Ionicons name="arrow-forward" size={18} color="#fff" />
-                      </View>
-                    </>
-                  )}
+                <PressScale
+                  onPress={handleRegister}
+                  style={styles.primaryWrap}
+                  disabled={loading}
+                >
+                  <LinearGradient
+                    colors={["#8B5CF6", "#6366F1", "#22D3EE"]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.primary}
+                  >
+                    {loading ? (
+                      <ActivityIndicator color="#fff" />
+                    ) : (
+                      <>
+                        <Text style={styles.primaryText}>Create account</Text>
+                        <View style={styles.arrow}>
+                          <Ionicons
+                            name="arrow-forward"
+                            size={18}
+                            color="#0B0B12"
+                          />
+                        </View>
+                      </>
+                    )}
+                  </LinearGradient>
                 </PressScale>
 
-                {/* Divider */}
-                <View style={styles.dividerRow}>
-                  <View style={styles.line} />
-                  <Text style={styles.dividerText}>or sign up with</Text>
-                  <View style={styles.line} />
-                </View>
-
-                {/* Social */}
-                <View style={styles.socialRow}>
-                  {(["logo-google", "logo-apple", "logo-github"] as const).map((n) => (
-                    <PressScale key={n} style={styles.social}>
-                      <Ionicons name={n} size={22} color="#fff" />
-                    </PressScale>
-                  ))}
+                {/* Secure note */}
+                <View style={styles.secure}>
+                  <Ionicons
+                    name="shield-checkmark-outline"
+                    size={14}
+                    color={C.faint}
+                  />
+                  <Text style={styles.secureText}>
+                    Your data is encrypted and secure
+                  </Text>
                 </View>
               </BlurView>
 
@@ -391,11 +529,17 @@ export default function Register() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: "#07070B", overflow: "hidden" },
+  root: { flex: 1, backgroundColor: C.bg, overflow: "hidden" },
   orb: { position: "absolute", borderRadius: 999 },
   scroll: { flexGrow: 1, justifyContent: "center", padding: 22 },
   container: { width: "100%", maxWidth: 440, alignSelf: "center" },
 
+  topRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 22,
+  },
   backBtn: {
     width: 44,
     height: 44,
@@ -403,58 +547,68 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
+    borderColor: C.border,
     backgroundColor: "rgba(255,255,255,0.06)",
-    marginBottom: 18,
   },
-
-  header: { marginBottom: 24 },
   pill: {
-    alignSelf: "flex-start",
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     paddingHorizontal: 14,
-    paddingVertical: 7,
+    paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    borderColor: C.border,
+    backgroundColor: C.glass,
   },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#22D3EE" },
-  pillText: { color: "rgba(255,255,255,0.55)", fontSize: 12.5, fontWeight: "600", letterSpacing: 0.3 },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.accent2 },
+  pillText: {
+    color: C.muted,
+    fontSize: 12.5,
+    fontWeight: "600",
+    letterSpacing: 0.3,
+  },
+
+  header: { marginBottom: 24 },
   title: {
-    color: "#fff",
-    fontSize: 38,
-    lineHeight: 42,
+    color: C.text,
+    fontSize: 40,
+    lineHeight: 44,
     fontWeight: "800",
-    letterSpacing: -1.4,
-    marginTop: 16,
+    letterSpacing: -1.5,
   },
-  subtitle: { color: "rgba(255,255,255,0.55)", fontSize: 15, marginTop: 8 },
+  subtitle: { color: C.muted, fontSize: 15.5, marginTop: 10 },
 
   card: {
     borderRadius: 32,
-    padding: 20,
+    padding: 22,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(255,255,255,0.05)",
+    borderColor: C.border,
+    backgroundColor: C.glass,
   },
 
   inputBox: {
     flexDirection: "row",
     alignItems: "center",
-    height: 62,
-    paddingHorizontal: 16,
+    height: 64,
+    paddingHorizontal: 14,
     borderRadius: 20,
     borderWidth: 1.2,
     backgroundColor: "rgba(255,255,255,0.04)",
   },
+  inputIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.06)",
+  },
   textInput: {
-    color: "#fff",
+    color: C.text,
     fontSize: 16,
-    height: 62,
+    height: 64,
     paddingTop: 20,
     paddingBottom: 0,
   },
@@ -463,7 +617,13 @@ const styles = StyleSheet.create({
   strengthBar: { flex: 1, height: 4, borderRadius: 2 },
   strengthText: { fontSize: 12, fontWeight: "600", marginTop: 6 },
 
-  checkRow: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 18, marginBottom: 18 },
+  checkRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginTop: 18,
+    marginBottom: 18,
+  },
   checkbox: {
     width: 22,
     height: 22,
@@ -474,8 +634,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   checkboxOn: { backgroundColor: "#fff", borderColor: "#fff" },
-  checkText: { flex: 1, color: "rgba(255,255,255,0.6)", fontSize: 13, lineHeight: 19 },
-  checkLink: { color: "#A78BFA", fontWeight: "700" },
+  checkText: {
+    flex: 1,
+    color: "rgba(255,255,255,0.6)",
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  checkLink: { color: C.accent, fontWeight: "700" },
 
   errorBox: {
     flexDirection: "row",
@@ -490,47 +655,47 @@ const styles = StyleSheet.create({
   },
   errorText: { flex: 1, color: "#FCA5A5", fontSize: 13 },
 
-  primary: {
-    height: 58,
+  primaryWrap: {
     borderRadius: 999,
-    backgroundColor: "#fff",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-    shadowColor: "#A78BFA",
-    shadowOpacity: 0.5,
+    shadowColor: C.accent,
+    shadowOpacity: 0.55,
     shadowRadius: 22,
     shadowOffset: { width: 0, height: 8 },
     elevation: 8,
   },
-  primaryText: { color: "#0B0B12", fontSize: 17, fontWeight: "800", letterSpacing: -0.2 },
+  primary: {
+    height: 58,
+    borderRadius: 999,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+  },
+  primaryText: {
+    color: "#fff",
+    fontSize: 17,
+    fontWeight: "800",
+    letterSpacing: -0.2,
+  },
   arrow: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "#0B0B12",
+    backgroundColor: "#fff",
     alignItems: "center",
     justifyContent: "center",
   },
 
-  dividerRow: { flexDirection: "row", alignItems: "center", marginVertical: 20 },
-  line: { flex: 1, height: 1, backgroundColor: "rgba(255,255,255,0.10)" },
-  dividerText: { color: "rgba(255,255,255,0.55)", marginHorizontal: 14, fontSize: 12.5 },
-
-  socialRow: { flexDirection: "row", justifyContent: "center", gap: 14 },
-  social: {
-    width: 64,
-    height: 54,
-    borderRadius: 18,
+  secure: {
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.10)",
-    backgroundColor: "rgba(255,255,255,0.06)",
+    gap: 6,
+    marginTop: 18,
   },
+  secureText: { color: C.faint, fontSize: 12 },
 
-  footer: { flexDirection: "row", justifyContent: "center", marginTop: 26 },
-  footerText: { color: "rgba(255,255,255,0.55)", fontSize: 14 },
-  footerLink: { color: "#fff", fontSize: 14, fontWeight: "800" },
+  footer: { flexDirection: "row", justifyContent: "center", marginTop: 24 },
+  footerText: { color: C.muted, fontSize: 14 },
+  footerLink: { color: C.text, fontSize: 14, fontWeight: "800" },
 });

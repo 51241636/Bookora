@@ -29,7 +29,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 const C = {
   bg: "#07070B",
   text: "#FFFFFF",
-  muted: "rgba(255,255,255,0.55)",
+  muted: "rgba(255,255,255,0.58)",
+  faint: "rgba(255,255,255,0.35)",
   border: "rgba(255,255,255,0.10)",
   glass: "rgba(255,255,255,0.05)",
   accent: "#A78BFA",
@@ -42,10 +43,12 @@ function PressScale({
   children,
   onPress,
   style,
+  disabled,
 }: {
   children: React.ReactNode;
   onPress?: () => void;
   style?: any;
+  disabled?: boolean;
 }) {
   const scale = useRef(new Animated.Value(1)).current;
   const to = (v: number) =>
@@ -57,11 +60,14 @@ function PressScale({
     }).start();
   return (
     <Pressable
+      disabled={disabled}
       onPressIn={() => to(0.96)}
       onPressOut={() => to(1)}
       onPress={onPress}
     >
-      <Animated.View style={[style, { transform: [{ scale }] }]}>
+      <Animated.View
+        style={[style, { transform: [{ scale }], opacity: disabled ? 0.7 : 1 }]}
+      >
         {children}
       </Animated.View>
     </Pressable>
@@ -129,7 +135,14 @@ function FloatingInput({
         },
       ]}
     >
-      <Ionicons name={icon} size={20} color={focused ? C.accent : C.muted} />
+      <View
+        style={[
+          styles.inputIcon,
+          focused && { backgroundColor: "rgba(167,139,250,0.18)" },
+        ]}
+      >
+        <Ionicons name={icon} size={18} color={focused ? C.accent : C.muted} />
+      </View>
       <View style={{ flex: 1, marginLeft: 12, justifyContent: "center" }}>
         <Animated.Text
           pointerEvents="none"
@@ -245,9 +258,11 @@ export default function login() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [userLoading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [sessionAvailable, setSessionAvailable] = useState(false);
 
   const { user, role, loading, signInWithGoogle } = useAuth();
+
   useEffect(() => {
     const checkSession = async () => {
       try {
@@ -299,8 +314,6 @@ export default function login() {
       return;
     }
     try {
-      console.log("email :", email);
-      console.log("email :", password);
       setLoading(true);
       const validUser = await signInWithEmailAndPassword(
         auth,
@@ -312,18 +325,18 @@ export default function login() {
       const userDoc = await getDoc(doc(db, "users", uid));
 
       if (!userDoc.exists()) {
-        alert("User details not found");
+        Alert.alert("Error", "User details not found");
         return;
       }
 
-      const role = userDoc.data().role;
+      const userRole = userDoc.data().role;
 
       await AsyncStorage.setItem("loginTime", Date.now().toString());
       setSessionAvailable(true);
 
-      if (role === "admin") {
+      if (userRole === "admin") {
         router.replace("/admin/adminDashboard");
-      } else if (role === "customer") {
+      } else if (userRole === "customer") {
         router.replace("/customers/customerDashboard");
       } else {
         Alert.alert("Error", "User role not found");
@@ -331,24 +344,29 @@ export default function login() {
     } catch (error: any) {
       console.log("Firebase Auth Error Code:", error.code);
       console.log("Firebase Auth Error Message:", error.message);
-      console.log("Full Error:", error);
-      //   console.log("Login Error:", error);
 
-      //   if (error.code === "auth/invalid-credential") {
-      //     Alert.alert("Login Failed", "Invalid email or password");
-      //   } else if (error.code === "auth/network-request-failed") {
-      //     Alert.alert("Network Error", "Please check your internet connection");
-      //   } else {
-      //     Alert.alert("Login Failed", "Something went wrong. Please try again.");
-      //   }
+      if (
+        error.code === "auth/invalid-credential" ||
+        error.code === "auth/wrong-password" ||
+        error.code === "auth/user-not-found"
+      ) {
+        Alert.alert("Login Failed", "Invalid email or password");
+      } else if (error.code === "auth/network-request-failed") {
+        Alert.alert("Network Error", "Please check your internet connection");
+      } else {
+        Alert.alert("Login Failed", "Something went wrong. Please try again.");
+      }
     } finally {
-      //   setLoading(false);
+      setLoading(false);
     }
   };
 
   const handleGoogleLogin = async () => {
     try {
+      setGoogleLoading(true);
       const userRole = await signInWithGoogle();
+
+      await AsyncStorage.setItem("loginTime", Date.now().toString());
 
       if (userRole === "customer") {
         router.replace("/customers/customerDashboard");
@@ -364,12 +382,16 @@ export default function login() {
         "Google Sign-In Failed",
         error.message || "Please try again.",
       );
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
   if (loading || !sessionAvailable) {
     return (
-      <View style={{ flex: 1, justifyContent: "center" }}>
+      <View
+        style={{ flex: 1, justifyContent: "center", backgroundColor: C.bg }}
+      >
         <ActivityIndicator size="large" color="#6C3CE9" />
       </View>
     );
@@ -382,6 +404,9 @@ export default function login() {
   if (user && role === "customer") {
     return <Redirect href="/customers/customerDashboard" />;
   }
+
+  const busy = userLoading || googleLoading;
+
   return (
     <View style={styles.root}>
       {/* Aurora background */}
@@ -452,6 +477,13 @@ export default function login() {
                 tint="dark"
                 style={styles.card}
               >
+                <View style={styles.cardHead}>
+                  <Text style={styles.cardTitle}>Welcome back</Text>
+                  <Text style={styles.cardSub}>
+                    Sign in to continue your reading journey
+                  </Text>
+                </View>
+
                 <View style={{ gap: 14 }}>
                   <FloatingInput
                     label="Email address"
@@ -486,47 +518,74 @@ export default function login() {
                   />
                 </View>
 
-                <Pressable style={styles.forgot}>
-                  <Text style={styles.forgotText}>Forgot password?</Text>
-                </Pressable>
-
                 {/* Primary button */}
-                <PressScale onPress={handleLogin} style={styles.primary}>
-                  <Text style={styles.primaryText}>Sign in</Text>
-                  <View style={styles.arrow}>
-                    <Ionicons name="arrow-forward" size={18} color="#fff" />
-                  </View>
-                </PressScale>
-
-                {/* Passkey */}
-                <PressScale style={styles.passkey}>
-                  <Ionicons name="finger-print" size={22} color={C.accent2} />
-                  <Text style={styles.passkeyText}>Continue with Passkey</Text>
+                <PressScale
+                  onPress={handleLogin}
+                  style={styles.primaryWrap}
+                  disabled={busy}
+                >
+                  <LinearGradient
+                    colors={["#8B5CF6", "#6366F1", "#22D3EE"]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.primary}
+                  >
+                    {userLoading ? (
+                      <ActivityIndicator color="#fff" />
+                    ) : (
+                      <>
+                        <Text style={styles.primaryText}>Sign in</Text>
+                        <View style={styles.arrow}>
+                          <Ionicons
+                            name="arrow-forward"
+                            size={18}
+                            color="#0B0B12"
+                          />
+                        </View>
+                      </>
+                    )}
+                  </LinearGradient>
                 </PressScale>
 
                 {/* Divider */}
                 <View style={styles.dividerRow}>
                   <View style={styles.line} />
-                  <Text style={styles.dividerText}>or</Text>
+                  <Text style={styles.dividerText}>or continue with</Text>
                   <View style={styles.line} />
                 </View>
 
-                {/* Social */}
-
-                <View style={styles.socialRow}>
-                  {(["logo-google"] as const).map(
-                    (n) => (
-                      <PressScale
-                        key={n}
-                        style={styles.social}
-                        onPress={
-                          n === "logo-google" ? handleGoogleLogin : undefined
-                        }
-                      >
-                        <Ionicons name={n} size={22} color="#fff" />
-                      </PressScale>
-                    ),
+                {/* Google sign in */}
+                <PressScale
+                  onPress={handleGoogleLogin}
+                  style={styles.google}
+                  disabled={busy}
+                >
+                  {googleLoading ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <>
+                      <View style={styles.googleBadge}>
+                        <Ionicons
+                          name="logo-google"
+                          size={18}
+                          color="#4285F4"
+                        />
+                      </View>
+                      <Text style={styles.googleText}>Sign in with Google</Text>
+                    </>
                   )}
+                </PressScale>
+
+                {/* Secure note */}
+                <View style={styles.secure}>
+                  <Ionicons
+                    name="shield-checkmark-outline"
+                    size={14}
+                    color={C.faint}
+                  />
+                  <Text style={styles.secureText}>
+                    Your data is encrypted and secure
+                  </Text>
                 </View>
               </BlurView>
 
@@ -602,54 +661,71 @@ const styles = StyleSheet.create({
     color: C.muted,
     fontSize: 15.5,
     marginTop: 10,
-    marginBottom: 26,
+    marginBottom: 28,
     textAlign: "center",
   },
 
   /* card */
   card: {
     borderRadius: 32,
-    padding: 20,
+    padding: 22,
     overflow: "hidden",
     borderWidth: 1,
     borderColor: C.border,
     backgroundColor: C.glass,
   },
+  cardHead: { marginBottom: 18 },
+  cardTitle: {
+    color: C.text,
+    fontSize: 24,
+    fontWeight: "800",
+    letterSpacing: -0.6,
+  },
+  cardSub: { color: C.muted, fontSize: 14, marginTop: 4 },
   inputBox: {
     flexDirection: "row",
     alignItems: "center",
-    height: 62,
-    paddingHorizontal: 16,
+    height: 64,
+    paddingHorizontal: 14,
     borderRadius: 20,
     borderWidth: 1.2,
     backgroundColor: "rgba(255,255,255,0.04)",
   },
+  inputIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.06)",
+  },
   textInput: {
     color: C.text,
     fontSize: 16,
-    height: 62,
+    height: 64,
     paddingTop: 20,
     paddingBottom: 0,
   },
-  forgot: { alignSelf: "flex-end", marginTop: 14, marginBottom: 18 },
-  forgotText: { color: C.accent, fontSize: 13, fontWeight: "600" },
 
-  primary: {
-    height: 58,
+  primaryWrap: {
+    marginTop: 22,
     borderRadius: 999,
-    backgroundColor: "#fff",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
     shadowColor: C.accent,
-    shadowOpacity: 0.5,
+    shadowOpacity: 0.55,
     shadowRadius: 22,
     shadowOffset: { width: 0, height: 8 },
     elevation: 8,
   },
+  primary: {
+    height: 58,
+    borderRadius: 999,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+  },
   primaryText: {
-    color: "#0B0B12",
+    color: "#fff",
     fontSize: 17,
     fontWeight: "800",
     letterSpacing: -0.2,
@@ -658,23 +734,10 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "#0B0B12",
+    backgroundColor: "#fff",
     alignItems: "center",
     justifyContent: "center",
   },
-  passkey: {
-    height: 54,
-    borderRadius: 999,
-    marginTop: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    borderWidth: 1,
-    borderColor: "rgba(34,211,238,0.35)",
-    backgroundColor: "rgba(34,211,238,0.08)",
-  },
-  passkeyText: { color: C.text, fontSize: 15, fontWeight: "700" },
 
   dividerRow: {
     flexDirection: "row",
@@ -684,19 +747,48 @@ const styles = StyleSheet.create({
   line: { flex: 1, height: 1, backgroundColor: C.border },
   dividerText: { color: C.muted, marginHorizontal: 14, fontSize: 12.5 },
 
-  socialRow: { flexDirection: "row", justifyContent: "center", gap: 14 },
-  social: {
-    width: 64,
-    height: 54,
-    borderRadius: 18,
+  /* google button */
+  google: {
+    height: 56,
+    borderRadius: 999,
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    gap: 12,
     borderWidth: 1,
-    borderColor: C.border,
-    backgroundColor: "rgba(255,255,255,0.06)",
+    borderColor: "rgba(255,255,255,0.18)",
+    backgroundColor: "rgba(255,255,255,0.08)",
+    shadowColor: "#4285F4",
+    shadowOpacity: 0.25,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 4,
+  },
+  googleBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  googleText: {
+    color: C.text,
+    fontSize: 16,
+    fontWeight: "700",
+    letterSpacing: -0.1,
   },
 
-  footer: { flexDirection: "row", justifyContent: "center", marginTop: 26 },
+  secure: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    marginTop: 18,
+  },
+  secureText: { color: C.faint, fontSize: 12 },
+
+  footer: { flexDirection: "row", justifyContent: "center", marginTop: 24 },
   footerText: { color: C.muted, fontSize: 14 },
   footerLink: { color: C.text, fontSize: 14, fontWeight: "800" },
 });
