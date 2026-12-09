@@ -48,7 +48,11 @@ books and users from a dedicated dashboard. The UI uses a dark, aurora-gradient 
 
 | Register |
 | :---: |
+<<<<<<< HEAD
 | <img src="docs/screenshots/register.jpg" width="260" alt="Register screen" /> |
+=======
+| <img src="screenshots/createNewAccount.jpg" width="260" alt="Register screen" /> |
+>>>>>>> a9cd1d1 (add readme)
 
 </div>
 
@@ -58,11 +62,19 @@ books and users from a dedicated dashboard. The UI uses a dark, aurora-gradient 
 
 | Dashboard | Loading Library | My Favourites |
 | :---: | :---: | :---: |
+<<<<<<< HEAD
 | <img src="docs/screenshots/customer-dashboard.jpg" width="230" alt="Customer dashboard" /> | <img src="docs/screenshots/loading-library.jpg" width="230" alt="Opening your library" /> | <img src="docs/screenshots/favourites.jpg" width="230" alt="My favourites" /> |
 
 | Favourites List |
 | :---: |
 | <img src="docs/screenshots/favourites-list.jpg" width="230" alt="Favourites list" /> |
+=======
+| <img src="screenshots/customerDashboard.jpg" width="230" alt="Customer dashboard" /> | <img src="screenshots/BookLoading.jpg" width="230" alt="Opening your library" /> | <img src="screenshots/favourite.jpg" width="230" alt="My favourites" /> |
+
+| Favourites List |
+| :---: |
+| <img src="screenshots/favourite.jpg" width="230" alt="Favourites list" /> |
+>>>>>>> a9cd1d1 (add readme)
 
 </div>
 
@@ -72,11 +84,19 @@ books and users from a dedicated dashboard. The UI uses a dark, aurora-gradient 
 
 | Admin Dashboard | Manage Books | Add Book |
 | :---: | :---: | :---: |
+<<<<<<< HEAD
 | <img src="docs/screenshots/admin-dashboard.jpg" width="230" alt="Admin dashboard" /> | <img src="docs/screenshots/manage-books.jpg" width="230" alt="Manage books" /> | <img src="docs/screenshots/add-book.jpg" width="230" alt="Add new book" /> |
 
 | Manage Users | Add User |
 | :---: | :---: |
 | <img src="docs/screenshots/manage-users.jpg" width="230" alt="Manage users" /> | <img src="docs/screenshots/add-user.jpg" width="230" alt="Add new user" /> |
+=======
+| <img src="screenshots/adminDashboard.jpg" width="230" alt="Admin dashboard" /> | <img src="docs/screenshots/manage-books.jpg" width="230" alt="Manage books" /> | <img src="screenshots/addNewBook.jpg" width="230" alt="Add new book" /> |
+
+| Manage Users | Add User |
+| :---: | :---: |
+| <img src="screenshots//addNewUser.jpgg" width="230" alt="Manage users" /> | <img src="screenshots/addNewUser.jpg" width="230" alt="Add new user" /> |
+>>>>>>> a9cd1d1 (add readme)
 
 </div>
 
@@ -235,4 +255,8 @@ GitHub: [@51241636](https://github.com/51241636)
 
 ---
 
+<<<<<<< HEAD
 <div align="center">Made with ❤️ using React Native & Firebase</div>
+=======
+<div align="center">Made with ❤️ using React Native & Firebase</div>
+>>>>>>> a9cd1d1 (add readme)
