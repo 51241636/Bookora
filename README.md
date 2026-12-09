@@ -42,33 +42,43 @@ books and users from a dedicated dashboard. The UI uses a dark, aurora-gradient 
 
 ## 📱 Screenshots
 
-> Put your screenshots in `docs/screenshots/` using the file names below and they will show up automatically.
-
 ### Authentication
 
-| Login | Register |
-| :---: | :---: |
-| <img src="docs/screenshots/login.png" width="260" alt="Login screen" /> | <img src="docs/screenshots/register.png" width="260" alt="Register screen" /> |
+<div align="center">
+
+| Register |
+| :---: |
+| <img src="docs/screenshots/register.jpg" width="260" alt="Register screen" /> |
+
+</div>
 
 ### Customer
 
-| Dashboard | Browse Books | Book Details |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/customer-dashboard.png" width="230" alt="Customer dashboard" /> | <img src="docs/screenshots/browse-books.png" width="230" alt="Browse books" /> | <img src="docs/screenshots/book-details.png" width="230" alt="Book details" /> |
+<div align="center">
 
-| My Favourites | My Reviews | Write Review |
+| Dashboard | Loading Library | My Favourites |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/favourites.png" width="230" alt="My favourites" /> | <img src="docs/screenshots/my-reviews.png" width="230" alt="My reviews" /> | <img src="docs/screenshots/write-review.png" width="230" alt="Write review" /> |
+| <img src="docs/screenshots/customer-dashboard.jpg" width="230" alt="Customer dashboard" /> | <img src="docs/screenshots/loading-library.jpg" width="230" alt="Opening your library" /> | <img src="docs/screenshots/favourites.jpg" width="230" alt="My favourites" /> |
+
+| Favourites List |
+| :---: |
+| <img src="docs/screenshots/favourites-list.jpg" width="230" alt="Favourites list" /> |
+
+</div>
 
 ### Admin
 
-| Admin Dashboard | Manage Books | Add / Edit Book |
+<div align="center">
+
+| Admin Dashboard | Manage Books | Add Book |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/admin-dashboard.png" width="230" alt="Admin dashboard" /> | <img src="docs/screenshots/manage-books.png" width="230" alt="Manage books" /> | <img src="docs/screenshots/add-book.png" width="230" alt="Add book" /> |
+| <img src="docs/screenshots/admin-dashboard.jpg" width="230" alt="Admin dashboard" /> | <img src="docs/screenshots/manage-books.jpg" width="230" alt="Manage books" /> | <img src="docs/screenshots/add-book.jpg" width="230" alt="Add new book" /> |
 
 | Manage Users | Add User |
 | :---: | :---: |
-| <img src="docs/screenshots/manage-users.png" width="260" alt="Manage users" /> | <img src="docs/screenshots/add-user.png" width="260" alt="Add user" /> |
+| <img src="docs/screenshots/manage-users.jpg" width="230" alt="Manage users" /> | <img src="docs/screenshots/add-user.jpg" width="230" alt="Add new user" /> |
+
+</div>
 
 ---
 
