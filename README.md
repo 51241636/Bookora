@@ -1,61 +1,228 @@
-<<<<<<< HEAD
-# Welcome to your Expo app 👋
+<div align="center">
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+<img src="assets/images/icon.png" alt="Bookora logo" width="120" />
 
-## Get started
+# 📚 Bookora
 
-1. Install dependencies
+**A modern book review mobile app — discover books, save favourites and share your reviews.**
 
-   ```bash
-   npm install
-   ```
+![React Native](https://img.shields.io/badge/React_Native-0.88-61DAFB?logo=react&logoColor=white)
+![Expo](https://img.shields.io/badge/Expo-SDK_58-000020?logo=expo&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-FFCA28?logo=firebase&logoColor=black)
+![NativeWind](https://img.shields.io/badge/NativeWind-Tailwind-38BDF8?logo=tailwindcss&logoColor=white)
 
-2. Start the app
+</div>
 
-   ```bash
-   npx expo start
-   ```
+---
 
-In the output, you'll find options to open the app in a
+## ✨ About
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+**Bookora** is a cross-platform book review app built with **Expo / React Native** and **Firebase**.
+Readers can browse a library of books, mark favourites and write reviews, while admins manage the
+books and users from a dedicated dashboard. The UI uses a dark, aurora-gradient theme.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## 🚀 Features
 
-## Get a fresh project
+### 👤 Customer
+- Register / sign in with **email & password** or **Google Sign-In**
+- Browse and search books by title, author or genre
+- View top-rated books and full book details
+- Add / remove **favourites** (with undo)
+- Write, edit and delete your own **reviews** with star ratings
+- Book ratings are automatically recalculated from all reviews
 
-When you're ready, run:
+### 🛠️ Admin
+- Dedicated admin dashboard
+- **Manage Books** – add, edit, publish / draft / inactive, soft-delete
+- **Manage Users** – add users, change role (admin / author / customer), block / activate
+- Update another user's Auth details securely through a Firebase Cloud Function
 
-```bash
-npm run reset-project
+---
+
+## 📱 Screenshots
+
+> Put your screenshots in `docs/screenshots/` using the file names below and they will show up automatically.
+
+### Authentication
+
+| Login | Register |
+| :---: | :---: |
+| <img src="docs/screenshots/login.png" width="260" alt="Login screen" /> | <img src="docs/screenshots/register.png" width="260" alt="Register screen" /> |
+
+### Customer
+
+| Dashboard | Browse Books | Book Details |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/customer-dashboard.png" width="230" alt="Customer dashboard" /> | <img src="docs/screenshots/browse-books.png" width="230" alt="Browse books" /> | <img src="docs/screenshots/book-details.png" width="230" alt="Book details" /> |
+
+| My Favourites | My Reviews | Write Review |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/favourites.png" width="230" alt="My favourites" /> | <img src="docs/screenshots/my-reviews.png" width="230" alt="My reviews" /> | <img src="docs/screenshots/write-review.png" width="230" alt="Write review" /> |
+
+### Admin
+
+| Admin Dashboard | Manage Books | Add / Edit Book |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/admin-dashboard.png" width="230" alt="Admin dashboard" /> | <img src="docs/screenshots/manage-books.png" width="230" alt="Manage books" /> | <img src="docs/screenshots/add-book.png" width="230" alt="Add book" /> |
+
+| Manage Users | Add User |
+| :---: | :---: |
+| <img src="docs/screenshots/manage-users.png" width="260" alt="Manage users" /> | <img src="docs/screenshots/add-user.png" width="260" alt="Add user" /> |
+
+---
+
+## 🧰 Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | Expo (SDK 58), React Native 0.88, React 19 |
+| Routing | Expo Router (file-based) |
+| Language | TypeScript |
+| Styling | NativeWind (Tailwind CSS), `expo-linear-gradient`, `expo-blur` |
+| Backend | Firebase Authentication, Cloud Firestore, Cloud Functions |
+| Auth | Email/Password + Google Sign-In (`@react-native-google-signin/google-signin`) |
+| Build | EAS Build |
+
+## 📂 Project Structure
+
+```
+Bookora/
+├── src/
+│   ├── app/
+│   │   ├── index.tsx              # Login
+│   │   ├── register.tsx           # Register
+│   │   ├── _layout.tsx            # Root layout + AuthProvider
+│   │   ├── admin/
+│   │   │   ├── adminDashboard.tsx
+│   │   │   ├── manageBook.tsx
+│   │   │   └── manageUser.tsx
+│   │   └── customers/
+│   │       ├── customerDashboard.tsx
+│   │       ├── browseBook.tsx
+│   │       ├── customerFavourite.tsx
+│   │       └── customerReviews.tsx
+│   ├── context/AuthContext.tsx    # Auth state, role & Google sign-in
+│   ├── service/                   # Firestore services (book, user, review, favourite)
+│   ├── DTO/                       # TypeScript types
+│   ├── config/firebaseConfig.ts   # Firebase initialisation
+│   └── admin-setup/               # Script to create the first admin user
+├── functions/                     # Firebase Cloud Functions (updateUserDetails)
+├── assets/                        # Icons, splash and images
+├── docs/screenshots/              # README screenshots
+├── app.json
+├── eas.json
+└── package.json
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## 🗄️ Firestore Collections
 
-### Other setup steps
+| Collection | Purpose |
+| --- | --- |
+| `users` | Profile, role (`admin` / `author` / `customer`) and status |
+| `books` | Title, author, genre, description, rating, status (`published` / `draft` / `inactive`) |
+| `reviews` | Review text, rating, likes, status (`Active` / `Inactive`), `bookId`, `userId` |
+| `favorites` | Documents named `{userId}_{bookId}` holding the saved book |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+---
 
-## Learn more
+## ⚙️ Getting Started
 
-To learn more about developing your project with Expo, look at the following resources:
+### Prerequisites
+- Node.js 18+
+- npm
+- A Firebase project (Authentication, Firestore and Functions enabled)
+- Android Studio / emulator or a physical device
+- [EAS CLI](https://docs.expo.dev/eas/) (`npm i -g eas-cli`) for builds
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### 1. Clone & install
 
-## Join the community
+```bash
+git clone https://github.com/51241636/Bookora.git
+cd Bookora
+npm install
+```
 
-Join our community of developers creating universal apps.
+### 2. Configure Firebase
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
-=======
-# Bookora
-create book review app
->>>>>>> fc0c3947cf1210e52afba6d97df23ce2e72ace43
+1. Create a Firebase project and enable **Email/Password** and **Google** sign-in.
+2. Add your web config to `src/config/firebaseConfig.ts`.
+3. Download `google-services.json` from Firebase and place it in the project root.
+4. Set your Google **web client ID** in `src/app/_layout.tsx`.
+
+### 3. Create the first admin
+
+```bash
+cd src/admin-setup
+npm install
+# create a .env file containing: ADMIN_PASSWORD=your_secure_password
+# add your Firebase service account key as serviceAccountKey.json
+npx tsx createAdmin.ts
+```
+
+### 4. Deploy Cloud Functions (optional)
+
+```bash
+cd functions
+npm install
+npm run build
+firebase deploy --only functions
+```
+
+### 5. Run the app
+
+Google Sign-In needs native code, so use a **development build** instead of Expo Go:
+
+```bash
+npx expo run:android
+# or
+npx expo start --dev-client
+```
+
+### 6. Build with EAS
+
+```bash
+eas build --platform android
+```
+
+---
+
+## 🔐 Security Notes
+
+Never commit secrets. Keep these files **out of version control** (add them to `.gitignore`):
+
+- `serviceAccountKey.json`
+- `*.jks` / `credentials/` / `credentials.json`
+- `.env`
+- `google-services.json` (if your policy requires it)
+
+If any of them were pushed to a public repository, **rotate/revoke the keys** in Firebase and Google Cloud.
+
+## 🗺️ Roadmap
+
+- [ ] Live statistics on the admin dashboard
+- [ ] Review likes and comments
+- [ ] Author role dashboard for publishing books
+- [ ] Push notifications
+- [ ] iOS build
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/amazing-feature`
+3. Commit your changes: `git commit -m "Add amazing feature"`
+4. Push the branch: `git push origin feature/amazing-feature`
+5. Open a Pull Request
+
+## 📄 License
+
+Distributed under the license found in the [LICENSE](LICENSE) file.
+
+## 👨‍💻 Author
+
+**Pasindu Induvara**
+GitHub: [@51241636](https://github.com/51241636)
+
+---
+
+<div align="center">Made with ❤️ using React Native & Firebase</div>
