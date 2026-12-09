@@ -1,3 +1,4 @@
+
 <div align="center">
 
 <img src="assets/images/icon.png" alt="Bookora logo" width="120" />
@@ -18,25 +19,39 @@
 
 ## ✨ About
 
-**Bookora** is a cross-platform book review app built with **Expo / React Native** and **Firebase**.
-Readers can browse a library of books, mark favourites and write reviews, while admins manage the
-books and users from a dedicated dashboard. The UI uses a dark, aurora-gradient theme.
+**Bookora** is a cross-platform book review application built using **Expo, React Native, TypeScript, and Firebase**.
+
+Readers can explore a library of books, save their favourite books, and share reviews. Administrators can manage books and users through a dedicated admin dashboard.
+
+The application features a modern dark-themed interface with an aurora-gradient design.
 
 ## 🚀 Features
 
 ### 👤 Customer
-- Register / sign in with **email & password** or **Google Sign-In**
-- Browse and search books by title, author or genre
-- View top-rated books and full book details
-- Add / remove **favourites** (with undo)
-- Write, edit and delete your own **reviews** with star ratings
-- Book ratings are automatically recalculated from all reviews
+
+- Register and sign in using email and password.
+- Google Sign-In authentication.
+- Browse and search books by title, author, or genre.
+- View top-rated books and detailed book information.
+- Add and remove favourite books.
+- Undo favourite removal.
+- Write, edit, and delete personal reviews.
+- Rate books using a star-rating system.
+- Automatically recalculate book ratings based on reviews.
 
 ### 🛠️ Admin
-- Dedicated admin dashboard
-- **Manage Books** – add, edit, publish / draft / inactive, soft-delete
-- **Manage Users** – add users, change role (admin / author / customer), block / activate
-- Update another user's Auth details securely through a Firebase Cloud Function
+
+- Dedicated admin dashboard.
+- **Manage Books**
+  - Add new books.
+  - Edit existing books.
+  - Publish, draft, or deactivate books.
+  - Soft-delete books.
+- **Manage Users**
+  - Add new users.
+  - Change user roles.
+  - Block and activate users.
+- Securely update other users' authentication details through Firebase Cloud Functions.
 
 ---
 
@@ -48,11 +63,7 @@ books and users from a dedicated dashboard. The UI uses a dark, aurora-gradient 
 
 | Register |
 | :---: |
-<<<<<<< HEAD
-| <img src="docs/screenshots/register.jpg" width="260" alt="Register screen" /> |
-=======
 | <img src="screenshots/createNewAccount.jpg" width="260" alt="Register screen" /> |
->>>>>>> a9cd1d1 (add readme)
 
 </div>
 
@@ -62,19 +73,11 @@ books and users from a dedicated dashboard. The UI uses a dark, aurora-gradient 
 
 | Dashboard | Loading Library | My Favourites |
 | :---: | :---: | :---: |
-<<<<<<< HEAD
-| <img src="docs/screenshots/customer-dashboard.jpg" width="230" alt="Customer dashboard" /> | <img src="docs/screenshots/loading-library.jpg" width="230" alt="Opening your library" /> | <img src="docs/screenshots/favourites.jpg" width="230" alt="My favourites" /> |
+| <img src="screenshots/customerDashboard.jpg" width="230" alt="Customer dashboard" /> | <img src="screenshots/BookLoading.jpg" width="230" alt="Loading library" /> | <img src="screenshots/favourite.jpg" width="230" alt="My favourites" /> |
 
-| Favourites List |
+| Favourite Book |
 | :---: |
-| <img src="docs/screenshots/favourites-list.jpg" width="230" alt="Favourites list" /> |
-=======
-| <img src="screenshots/customerDashboard.jpg" width="230" alt="Customer dashboard" /> | <img src="screenshots/BookLoading.jpg" width="230" alt="Opening your library" /> | <img src="screenshots/favourite.jpg" width="230" alt="My favourites" /> |
-
-| Favourites List |
-| :---: |
-| <img src="screenshots/favourite.jpg" width="230" alt="Favourites list" /> |
->>>>>>> a9cd1d1 (add readme)
+| <img src="screenshots/favouriteBook.jpg" width="230" alt="Favourite book" /> |
 
 </div>
 
@@ -84,19 +87,11 @@ books and users from a dedicated dashboard. The UI uses a dark, aurora-gradient 
 
 | Admin Dashboard | Manage Books | Add Book |
 | :---: | :---: | :---: |
-<<<<<<< HEAD
-| <img src="docs/screenshots/admin-dashboard.jpg" width="230" alt="Admin dashboard" /> | <img src="docs/screenshots/manage-books.jpg" width="230" alt="Manage books" /> | <img src="docs/screenshots/add-book.jpg" width="230" alt="Add new book" /> |
+| <img src="screenshots/adminDashboard.jpg" width="230" alt="Admin dashboard" /> | <img src="screenshots/managebook.jpg" width="230" alt="Manage books" /> | <img src="screenshots/addNewBook.jpg" width="230" alt="Add new book" /> |
 
 | Manage Users | Add User |
 | :---: | :---: |
-| <img src="docs/screenshots/manage-users.jpg" width="230" alt="Manage users" /> | <img src="docs/screenshots/add-user.jpg" width="230" alt="Add new user" /> |
-=======
-| <img src="screenshots/adminDashboard.jpg" width="230" alt="Admin dashboard" /> | <img src="docs/screenshots/manage-books.jpg" width="230" alt="Manage books" /> | <img src="screenshots/addNewBook.jpg" width="230" alt="Add new book" /> |
-
-| Manage Users | Add User |
-| :---: | :---: |
-| <img src="screenshots//addNewUser.jpgg" width="230" alt="Manage users" /> | <img src="screenshots/addNewUser.jpg" width="230" alt="Add new user" /> |
->>>>>>> a9cd1d1 (add readme)
+| <img src="screenshots/manageUsers.jpg" width="230" alt="Manage users" /> | <img src="screenshots/addNewUser.jpg" width="230" alt="Add new user" /> |
 
 </div>
 
@@ -105,24 +100,28 @@ books and users from a dedicated dashboard. The UI uses a dark, aurora-gradient 
 ## 🧰 Tech Stack
 
 | Layer | Technology |
-| --- | --- |
-| Framework | Expo (SDK 58), React Native 0.88, React 19 |
-| Routing | Expo Router (file-based) |
+|---|---|
+| Framework | Expo SDK 58, React Native 0.88, React 19 |
+| Routing | Expo Router |
 | Language | TypeScript |
-| Styling | NativeWind (Tailwind CSS), `expo-linear-gradient`, `expo-blur` |
-| Backend | Firebase Authentication, Cloud Firestore, Cloud Functions |
-| Auth | Email/Password + Google Sign-In (`@react-native-google-signin/google-signin`) |
+| Styling | NativeWind, Tailwind CSS |
+| UI | Expo Linear Gradient, Expo Blur |
+| Backend | Firebase Authentication, Cloud Firestore |
+| Serverless | Firebase Cloud Functions |
+| Authentication | Email/Password, Google Sign-In |
 | Build | EAS Build |
+
+---
 
 ## 📂 Project Structure
 
-```
+```text
 Bookora/
 ├── src/
 │   ├── app/
-│   │   ├── index.tsx              # Login
-│   │   ├── register.tsx           # Register
-│   │   ├── _layout.tsx            # Root layout + AuthProvider
+│   │   ├── index.tsx
+│   │   ├── register.tsx
+│   │   ├── _layout.tsx
 │   │   ├── admin/
 │   │   │   ├── adminDashboard.tsx
 │   │   │   ├── manageBook.tsx
@@ -132,84 +131,125 @@ Bookora/
 │   │       ├── browseBook.tsx
 │   │       ├── customerFavourite.tsx
 │   │       └── customerReviews.tsx
-│   ├── context/AuthContext.tsx    # Auth state, role & Google sign-in
-│   ├── service/                   # Firestore services (book, user, review, favourite)
-│   ├── DTO/                       # TypeScript types
-│   ├── config/firebaseConfig.ts   # Firebase initialisation
-│   └── admin-setup/               # Script to create the first admin user
-├── functions/                     # Firebase Cloud Functions (updateUserDetails)
-├── assets/                        # Icons, splash and images
-├── docs/screenshots/              # README screenshots
+│   ├── context/
+│   │   └── AuthContext.tsx
+│   ├── service/
+│   ├── DTO/
+│   ├── config/
+│   │   └── firebaseConfig.ts
+│   └── admin-setup/
+├── functions/
+├── assets/
+│   └── images/
+├── screenshots/
 ├── app.json
 ├── eas.json
 └── package.json
 ```
 
+---
+
 ## 🗄️ Firestore Collections
 
 | Collection | Purpose |
-| --- | --- |
-| `users` | Profile, role (`admin` / `author` / `customer`) and status |
-| `books` | Title, author, genre, description, rating, status (`published` / `draft` / `inactive`) |
-| `reviews` | Review text, rating, likes, status (`Active` / `Inactive`), `bookId`, `userId` |
-| `favorites` | Documents named `{userId}_{bookId}` holding the saved book |
+|---|---|
+| `users` | User profiles, roles, and account status |
+| `books` | Book details, author, genre, description, rating, and status |
+| `reviews` | Review text, ratings, likes, status, book ID, and user ID |
+| `favorites` | Saved favourite books for each user |
 
 ---
 
 ## ⚙️ Getting Started
 
 ### Prerequisites
+
 - Node.js 18+
 - npm
-- A Firebase project (Authentication, Firestore and Functions enabled)
-- Android Studio / emulator or a physical device
-- [EAS CLI](https://docs.expo.dev/eas/) (`npm i -g eas-cli`) for builds
+- Firebase project
+- Firebase Authentication enabled
+- Cloud Firestore enabled
+- Android Studio or a physical Android device
+- EAS CLI (for cloud builds)
 
-### 1. Clone & install
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/51241636/Bookora.git
+
 cd Bookora
+```
+
+### 2. Install Dependencies
+
+```bash
 npm install
 ```
 
-### 2. Configure Firebase
+### 3. Configure Firebase
 
-1. Create a Firebase project and enable **Email/Password** and **Google** sign-in.
-2. Add your web config to `src/config/firebaseConfig.ts`.
-3. Download `google-services.json` from Firebase and place it in the project root.
-4. Set your Google **web client ID** in `src/app/_layout.tsx`.
+1. Create a Firebase project.
+2. Enable Email/Password authentication.
+3. Configure Google Sign-In.
+4. Enable Cloud Firestore.
+5. Configure your Firebase credentials in `src/config/firebaseConfig.ts`.
+6. Configure Google Sign-In using your web client ID.
+7. Add the required Firebase Android configuration file if your native setup requires it.
 
-### 3. Create the first admin
+### 4. Create the First Admin
+
+Navigate to the admin setup directory:
 
 ```bash
 cd src/admin-setup
 npm install
-# create a .env file containing: ADMIN_PASSWORD=your_secure_password
-# add your Firebase service account key as serviceAccountKey.json
+```
+
+Create a `.env` file containing:
+
+```env
+ADMIN_PASSWORD=your_secure_password
+```
+
+Add your Firebase service account key as:
+
+```text
+serviceAccountKey.json
+```
+
+Run:
+
+```bash
 npx tsx createAdmin.ts
 ```
 
-### 4. Deploy Cloud Functions (optional)
+### 5. Run the Application
 
-```bash
-cd functions
-npm install
-npm run build
-firebase deploy --only functions
-```
-
-### 5. Run the app
-
-Google Sign-In needs native code, so use a **development build** instead of Expo Go:
+Google Sign-In requires native code, so use an Expo Development Build.
 
 ```bash
 npx expo run:android
-# or
+```
+
+Or start the development server:
+
+```bash
 npx expo start --dev-client
 ```
 
-### 6. Build with EAS
+### 6. Deploy Firebase Cloud Functions (Optional)
+
+```bash
+cd functions
+
+npm install
+
+npm run build
+
+firebase deploy --only functions
+```
+
+### 7. Build with EAS
 
 ```bash
 eas build --platform android
@@ -219,44 +259,59 @@ eas build --platform android
 
 ## 🔐 Security Notes
 
-Never commit secrets. Keep these files **out of version control** (add them to `.gitignore`):
+Never commit sensitive credentials to GitHub.
 
-- `serviceAccountKey.json`
-- `*.jks` / `credentials/` / `credentials.json`
-- `.env`
-- `google-services.json` (if your policy requires it)
+Add the following files to `.gitignore`:
 
-If any of them were pushed to a public repository, **rotate/revoke the keys** in Firebase and Google Cloud.
+```gitignore
+.env
+.env.*
+!.env.example
+google-services.json
+serviceAccountKey.json
+*.jks
+credentials/
+credentials.json
+```
 
-## 🗺️ Roadmap
+If credentials have already been pushed to a public repository, revoke or rotate the exposed keys.
 
-- [ ] Live statistics on the admin dashboard
-- [ ] Review likes and comments
-- [ ] Author role dashboard for publishing books
-- [ ] Push notifications
-- [ ] iOS build
+---
+
+## 🗺️ Future Improvements
+
+- [ ] Live statistics on the admin dashboard.
+- [ ] Review likes and comments.
+- [ ] Author dashboard for publishing books.
+- [ ] Push notifications.
+- [ ] iOS application support.
+
+---
 
 ## 🤝 Contributing
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit your changes: `git commit -m "Add amazing feature"`
-4. Push the branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
+1. Fork the repository.
+2. Create a feature branch.
+3. Commit your changes.
+4. Push your branch.
+5. Open a Pull Request.
+
+---
 
 ## 📄 License
 
-Distributed under the license found in the [LICENSE](LICENSE) file.
+Distributed under the license found in the `LICENSE` file.
 
 ## 👨‍💻 Author
 
 **Pasindu Induvara**
+
 GitHub: [@51241636](https://github.com/51241636)
 
 ---
 
-<<<<<<< HEAD
-<div align="center">Made with ❤️ using React Native & Firebase</div>
-=======
-<div align="center">Made with ❤️ using React Native & Firebase</div>
->>>>>>> a9cd1d1 (add readme)
+<div align="center">
+
+Made with ❤️ using React Native & Firebase
+
+</div>
